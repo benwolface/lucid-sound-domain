@@ -103,3 +103,24 @@ test("rsvp: someone already attending can re-confirm when full", async () => {
   const res = await request("/api/rsvp", { method: "POST", body: { referralCode: codes[0], response: "attending" } });
   assert.equal((await res.json()).status, "ok");
 });
+
+const { welcomeEmail } = require("../src/lib/welcomeEmail");
+
+test("welcome email: greets by first name and thanks the referrer", () => {
+  const { subject, text } = welcomeEmail({ name: "Ada Lovelace", referredBy: "Grace Hopper" });
+  assert.equal(subject, "welcome in, Ada");
+  assert.match(text, /^hi Ada,/);
+  assert.match(text, /we're glad Grace brought you in!/);
+  assert.match(text, /reply "stop"/);
+});
+
+test("welcome email: no referrer line without one, or when it's yourself", () => {
+  assert.doesNotMatch(welcomeEmail({ name: "Ada" }).text, /brought you in/);
+  assert.doesNotMatch(welcomeEmail({ name: "Ada", referredBy: "ada" }).text, /brought you in/);
+});
+
+test("welcome email: escapes names in html", () => {
+  const { html } = welcomeEmail({ name: "<b>Ada</b>", referredBy: "Grace<script>" });
+  assert.doesNotMatch(html, /<script>|<b>Ada/);
+  assert.match(html, /&lt;b&gt;Ada/);
+});
