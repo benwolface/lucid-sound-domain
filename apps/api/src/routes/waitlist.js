@@ -6,9 +6,7 @@ const {
   createParticipant,
   findParticipant,
   findParticipantByEmail,
-  findParticipantByName,
   findParticipantByReferralCode,
-  updateParticipantEmail,
 } = require("../store");
 const { welcomeEmail } = require("../lib/welcomeEmail");
 
@@ -54,12 +52,6 @@ const joinSchema = z.object({
   referredBy: z.string().optional(),
 });
 
-const updateEmailSchema = z.object({
-  name: z.string().min(1),
-  email: z.string().email(),
-  referralCode: z.string().min(1),
-});
-
 function waitlistRouter() {
   const router = Router();
 
@@ -97,59 +89,6 @@ function waitlistRouter() {
       return res.json({ status: "joined", referralCode: participant.referral_code });
     } catch (err) {
       console.error("[waitlist]", err);
-      return res.status(500).json({ error: "Something went wrong." });
-    }
-  });
-
-  // Check if a referrer name exists — also returns their referral code and whether they have email
-  router.post("/check-referrer", async (req, res) => {
-    const { name } = req.body || {};
-    if (!name || typeof name !== "string") {
-      return res.status(400).json({ error: "Name required." });
-    }
-
-    try {
-      const entry = await findParticipantByName(name);
-      return res.json({
-        found: !!entry,
-        referralCode: entry?.referral_code ?? null,
-        hasEmail: !!(entry?.email),
-      });
-    } catch (err) {
-      console.error("[waitlist/check-referrer]", err);
-      return res.status(500).json({ error: "Something went wrong." });
-    }
-  });
-
-  // Update email for a returning participant who didn't have one
-  router.post("/update-email", async (req, res) => {
-    const parsed = updateEmailSchema.safeParse(req.body);
-    if (!parsed.success) {
-      return res.status(400).json({ error: "Please enter a valid email address." });
-    }
-
-    const { name, email, referralCode } = parsed.data;
-
-    try {
-      // Check email isn't already taken by someone else
-      const byEmail = await findParticipantByEmail(email);
-      if (byEmail) {
-        const isSamePerson = byEmail.name.toLowerCase().trim() === name.toLowerCase().trim();
-        if (!isSamePerson) {
-          return res.status(409).json({ error: "That email is already registered." });
-        }
-        return res.json({ status: "ok" });
-      }
-
-      await updateParticipantEmail({ referralCode, email });
-
-      await sendWelcomeEmail(email, { name }).catch((err) =>
-        console.error("[waitlist/update-email/welcome-email]", err)
-      );
-
-      return res.json({ status: "ok" });
-    } catch (err) {
-      console.error("[waitlist/update-email]", err);
       return res.status(500).json({ error: "Something went wrong." });
     }
   });

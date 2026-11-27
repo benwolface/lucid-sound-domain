@@ -36,8 +36,8 @@ say why it can't have one.
 - Resend: one key for every environment, so any send is a real email to a
   real guest. Never trigger blasts or welcome emails.
 - `.env`, `.env.local`, `apps/*/.env`, `ADMIN_SECRET`
-- The exact event location: it stays out of frontend source and is only served
-  by `/api/settings/private` to a known referral code.
+- The exact event location: it never goes on the site. Partiful shares it with
+  confirmed guests.
 
 Ask before: pushing, merging to `lsd-scaffold` (that deploys production),
 changing Vercel config, or anything that emails people.

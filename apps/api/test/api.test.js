@@ -54,13 +54,17 @@ test("admin routes need the secret", async () => {
   assert.equal(ok.status, 200);
 });
 
-test("private location only goes to a known referral code", async () => {
-  assert.equal((await request("/api/settings/private")).status, 401);
-  assert.equal((await request("/api/settings/private?ref=unknown")).status, 404);
-
+test("the event location is never served by the site", async () => {
   const { referralCode } = await join("Ada", "ada@example.com");
   const res = await request(`/api/settings/private?ref=${referralCode}`);
-  assert.deepEqual(await res.json(), { portalLocation: "test location" });
+  assert.equal(res.status, 404);
+  assert.doesNotMatch(await res.text(), /test location/);
+});
+
+test("a name alone never hands out someone's referral code", async () => {
+  await join("Ada", "ada@example.com");
+  const res = await request("/api/waitlist/check-referrer", { method: "POST", body: { name: "Ada" } });
+  assert.equal(res.status, 404);
 });
 
 test("rsvp is closed when no portal date is set", async () => {
