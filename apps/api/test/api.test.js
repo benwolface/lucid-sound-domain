@@ -54,13 +54,17 @@ test("admin routes need the secret", async () => {
   assert.equal(ok.status, 200);
 });
 
-test("private location only goes to a known referral code", async () => {
-  assert.equal((await request("/api/settings/private")).status, 401);
-  assert.equal((await request("/api/settings/private?ref=unknown")).status, 404);
-
+test("the event location is never served by the site", async () => {
   const { referralCode } = await join("Ada", "ada@example.com");
   const res = await request(`/api/settings/private?ref=${referralCode}`);
-  assert.deepEqual(await res.json(), { portalLocation: "test location" });
+  assert.equal(res.status, 404);
+  assert.doesNotMatch(await res.text(), /test location/);
+});
+
+test("a name alone never hands out someone's referral code", async () => {
+  await join("Ada", "ada@example.com");
+  const res = await request("/api/waitlist/check-referrer", { method: "POST", body: { name: "Ada" } });
+  assert.equal(res.status, 404);
 });
 
 test("rsvp is closed when no portal date is set", async () => {
@@ -102,4 +106,25 @@ test("rsvp: someone already attending can re-confirm when full", async () => {
 
   const res = await request("/api/rsvp", { method: "POST", body: { referralCode: codes[0], response: "attending" } });
   assert.equal((await res.json()).status, "ok");
+});
+
+const { welcomeEmail } = require("../src/lib/welcomeEmail");
+
+test("welcome email: greets by first name and thanks the referrer", () => {
+  const { subject, text } = welcomeEmail({ name: "Ada Lovelace", referredBy: "Grace Hopper" });
+  assert.equal(subject, "welcome in, Ada");
+  assert.match(text, /^hi Ada,/);
+  assert.match(text, /we're glad Grace brought you in!/);
+  assert.match(text, /reply "stop"/);
+});
+
+test("welcome email: no referrer line without one, or when it's yourself", () => {
+  assert.doesNotMatch(welcomeEmail({ name: "Ada" }).text, /brought you in/);
+  assert.doesNotMatch(welcomeEmail({ name: "Ada", referredBy: "ada" }).text, /brought you in/);
+});
+
+test("welcome email: escapes names in html", () => {
+  const { html } = welcomeEmail({ name: "<b>Ada</b>", referredBy: "Grace<script>" });
+  assert.doesNotMatch(html, /<script>|<b>Ada/);
+  assert.match(html, /&lt;b&gt;Ada/);
 });

@@ -1372,6 +1372,50 @@ body {
   color: #b7ff84;
 }
 
+.j-subscribe {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 420px;
+}
+
+.j-subscribe-input {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1rem, 1.4vw, 1.15rem);
+  color: rgba(255, 255, 255, 0.92);
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(143, 239, 74, 0.35);
+  padding: 8px 2px;
+  outline: none;
+  transition: border-color 0.25s ease;
+}
+
+.j-subscribe-input::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.j-subscribe-input:focus {
+  border-bottom-color: rgba(143, 239, 74, 0.8);
+}
+
+.j-subscribe .j-invite-power:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.j-subscribe-done {
+  margin-top: 28px;
+  color: #8fef4a;
+}
+
+.j-subscribe-error {
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  color: rgba(248, 113, 113, 0.85);
+  margin: 0;
+}
+
 .j-invite-power {
   display: inline-flex;
   align-items: center;
@@ -1910,6 +1954,11 @@ body {
 
 /* ── Mobile layout overrides ── */
 @media (max-width: 768px) {
+  .j-subscribe {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
   .j-invite-power {
     display: flex;
     margin-left: auto;

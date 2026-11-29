@@ -2,12 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { animate } from "animejs";
 import {
   apiJoinWaitlist,
-  apiCheckReferrer,
   apiLookupRefCode,
   apiGetArchive,
   apiGetSettings,
-  apiUpdateContactEmail,
-  apiGetPrivateSettings,
 } from "./lib/api";
 import "./styles.css";
 
@@ -20,9 +17,7 @@ const PORTAL_FINAL_ARRIVAL_LABEL = "7:45 PM";
 const PORTAL_END_LABEL = "10:30 PM";
 const PORTAL_DATE_PENDING_COPY = "next date opening soon";
 const UPCOMING_DATE_PENDING_COPY = "more soon";
-const PUBLIC_PORTAL_LOCATION = "location revealed after login";
-const PUBLIC_CALENDAR_LOCATION = "Location revealed after login";
-const PRIVATE_LOCATION_PENDING = "location shared with confirmed guests";
+const PUBLIC_CALENDAR_LOCATION = "Location shared on Partiful";
 const CALENDAR_DESCRIPTION =
   "The next portal opens. Arrival details are shared with confirmed guests. lucidsounddomain.com";
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
@@ -44,29 +39,42 @@ function scrollMotionOptions() {
 // ── Session persistence ──
 const SESSION_KEY = "lsd_session";
 const SESSION_TTL_MS = 5 * 24 * 60 * 60 * 1000; // 5 days
-const WELCOME_KEY = "lsd_welcome_shown";
+const SUBSCRIBER_KEY = "lsd_subscriber";
 
-function loadSession() {
+// Someone who entered recently skips the entry ritual.
+function hasRecentEntry() {
   try {
     const raw = localStorage.getItem(SESSION_KEY);
-    if (!raw) return null;
-    const { referralCode, ts } = JSON.parse(raw);
+    if (!raw) return false;
+    const { ts } = JSON.parse(raw);
     if (Date.now() - ts > SESSION_TTL_MS) {
       localStorage.removeItem(SESSION_KEY);
-      return null;
+      return false;
     }
-    return { referralCode: referralCode ?? null };
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function saveEntry() {
+  try {
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ ts: Date.now() }));
+  } catch {}
+}
+
+// A subscriber's referral code, for their invite link.
+function loadSubscriberCode() {
+  try {
+    return localStorage.getItem(SUBSCRIBER_KEY);
   } catch {
     return null;
   }
 }
 
-function saveSession(referralCode) {
+function saveSubscriberCode(code) {
   try {
-    localStorage.setItem(
-      SESSION_KEY,
-      JSON.stringify({ referralCode, ts: Date.now() }),
-    );
+    localStorage.setItem(SUBSCRIBER_KEY, code);
   } catch {}
 }
 
@@ -99,13 +107,9 @@ function fmtPortalDate(isoDate) {
 
 export default function App() {
   const [screen, setScreen] = useState(() =>
-    loadSession() ? "home" : "landing",
+    hasRecentEntry() ? "home" : "landing",
   );
-  const [referralCode, setReferralCode] = useState(
-    () => loadSession()?.referralCode ?? null,
-  );
-  const [showWelcomeModal, setShowWelcomeModal] = useState(false);
-  const [imHereEnabled, setImHereEnabled] = useState(false);
+  const [referralCode, setReferralCode] = useState(loadSubscriberCode);
   const [nextPortalDate, setNextPortalDate] = useState(null);
   const [upcomingPortalDate, setUpcomingPortalDate] = useState(null);
   const [nextPortalGuest, setNextPortalGuest] = useState(null);
@@ -116,13 +120,11 @@ export default function App() {
   const [artist2Bio, setArtist2Bio] = useState(null);
   const [artist1PhotoUrl, setArtist1PhotoUrl] = useState(null);
   const [artist2PhotoUrl, setArtist2PhotoUrl] = useState(null);
-  const [privatePortalLocation, setPrivatePortalLocation] = useState(null);
 
   useEffect(() => {
     apiGetSettings()
       .then(
         ({
-          imHereEnabled,
           nextPortalDate,
           upcomingPortalDate,
           nextPortalGuest,
@@ -134,7 +136,6 @@ export default function App() {
           artist1PhotoUrl,
           artist2PhotoUrl,
         }) => {
-          setImHereEnabled(!!imHereEnabled);
           setNextPortalDate(nextPortalDate ?? null);
           setUpcomingPortalDate(upcomingPortalDate ?? null);
           setNextPortalGuest(nextPortalGuest ?? null);
@@ -150,29 +151,14 @@ export default function App() {
       .catch(() => {});
   }, []);
 
-  useEffect(() => {
-    if (!referralCode) {
-      setPrivatePortalLocation(null);
-      return;
-    }
-    apiGetPrivateSettings(referralCode)
-      .then(({ portalLocation }) => {
-        setPrivatePortalLocation(portalLocation || null);
-      })
-      .catch(() => {
-        setPrivatePortalLocation(null);
-      });
-  }, [referralCode]);
-
-  function handleHome(code, isNew = false) {
-    const resolved = code ?? null;
-    saveSession(resolved);
-    setReferralCode(resolved);
+  function handleHome() {
+    saveEntry();
     setScreen("home");
-    if (isNew && !localStorage.getItem(WELCOME_KEY)) {
-      localStorage.setItem(WELCOME_KEY, "1");
-      setShowWelcomeModal(true);
-    }
+  }
+
+  function handleSubscribed(code) {
+    saveSubscriberCode(code);
+    setReferralCode(code);
   }
 
   if (screen === "home")
@@ -180,6 +166,7 @@ export default function App() {
       <>
         <Home
           referralCode={referralCode}
+          onSubscribed={handleSubscribed}
           nextPortalDate={nextPortalDate}
           upcomingPortalDate={upcomingPortalDate}
           nextPortalGuest={nextPortalGuest}
@@ -190,48 +177,12 @@ export default function App() {
           artist2Bio={artist2Bio}
           artist1PhotoUrl={artist1PhotoUrl}
           artist2PhotoUrl={artist2PhotoUrl}
-          privatePortalLocation={privatePortalLocation}
-          onLoginRequested={() => setScreen("auth")}
         />
-        {showWelcomeModal && (
-          <WelcomeModal onClose={() => setShowWelcomeModal(false)} />
-        )}
       </>
     );
-  if (screen === "auth")
-    return (
-      <Landing
-        mode="auth"
-        onHome={handleHome}
-        onDomainScreen={() => setScreen("domain")}
-        onBackHome={() => setScreen("home")}
-        imHereEnabled={false}
-      />
-    );
-  if (screen === "domain")
-    return <DomainScreen onBack={() => setScreen("landing")} />;
   return (
     <div className="app">
-      <Landing
-        mode="entry"
-        onHome={handleHome}
-        onDomainScreen={() => setScreen("domain")}
-        imHereEnabled={false}
-      />
-    </div>
-  );
-}
-
-function WelcomeModal({ onClose }) {
-  return (
-    <div className="welcome-overlay" onClick={onClose}>
-      <div className="welcome-box" onClick={(e) => e.stopPropagation()}>
-        <button className="welcome-close" onClick={onClose} aria-label="close">
-          ✕
-        </button>
-        <p>a confirmation email has been sent!</p>
-        <p>(if you don't see it, it might be in promos)</p>
-      </div>
+      <Landing onHome={handleHome} />
     </div>
   );
 }
@@ -247,6 +198,7 @@ const JOURNEY_SECTIONS = [
 
 function Home({
   referralCode,
+  onSubscribed,
   nextPortalDate,
   upcomingPortalDate,
   nextPortalGuest,
@@ -257,13 +209,7 @@ function Home({
   artist2Bio,
   artist1PhotoUrl,
   artist2PhotoUrl,
-  privatePortalLocation,
-  onLoginRequested,
 }) {
-  const isLoggedIn = !!referralCode;
-  const visiblePortalLocation = isLoggedIn
-    ? privatePortalLocation || PRIVATE_LOCATION_PENDING
-    : PUBLIC_PORTAL_LOCATION;
   const [bg] = useState(
     () => HOME_BACKGROUNDS[Math.floor(Math.random() * HOME_BACKGROUNDS.length)],
   );
@@ -396,14 +342,6 @@ function Home({
         <span className="home-logo-word">SOUND</span>
         <span className="home-logo-word">DOMAIN</span>
       </div>
-      <button
-        type="button"
-        className={`home-auth-btn${isLoggedIn ? " is-logged-in" : ""}`}
-        onClick={isLoggedIn ? undefined : onLoginRequested}
-        aria-disabled={isLoggedIn}
-      >
-        {isLoggedIn ? "portal access" : "login"}
-      </button>
 
       {/* ── First viewport ── */}
       <div
@@ -437,14 +375,7 @@ function Home({
           {nextPortalGuest && (
             <p className="home-next-guest">w/{nextPortalGuest}</p>
           )}
-          <p className="home-next-address">
-            {visiblePortalLocation}
-          </p>
-          <CalendarButtons
-            nextPortalDate={nextPortalDate}
-            portalLocation={visiblePortalLocation}
-            hasPrivateLocation={isLoggedIn && !!privatePortalLocation}
-          />
+          <CalendarButtons nextPortalDate={nextPortalDate} />
           <p className="home-upcoming-title">Upcoming portals</p>
           <p className="home-upcoming-date">
             {upcomingPortalDate
@@ -662,15 +593,20 @@ function Home({
                 portal@lucidsounddomain.com
               </a>
             </p>
-            <p className="j-animate j-section-copy" style={{ marginTop: 20 }}>
-              Know someone who belongs within the Domain?
-              <br />
-              Share your unique invitation.
-            </p>
-            <InviteLinkButton
-              referralCode={referralCode}
-              onLoginRequested={onLoginRequested}
-            />
+            <SubscribeForm onSubscribed={onSubscribed} />
+            {referralCode && (
+              <>
+                <p
+                  className="j-animate j-section-copy"
+                  style={{ marginTop: 28 }}
+                >
+                  Know someone who belongs within the Domain?
+                  <br />
+                  Share your unique invitation.
+                </p>
+                <InviteLinkButton referralCode={referralCode} />
+              </>
+            )}
             <SectionScrollHint
               nextId="j-outro"
               containerRef={pageRef}
@@ -1239,13 +1175,9 @@ function escapeIcsText(value) {
     .replace(/\n/g, "\\n");
 }
 
-function CalendarButtons({
-  nextPortalDate,
-  portalLocation = PUBLIC_CALENDAR_LOCATION,
-  hasPrivateLocation = false,
-}) {
+function CalendarButtons({ nextPortalDate }) {
   const cal = portalCalDates(nextPortalDate);
-  const location = hasPrivateLocation ? portalLocation : PUBLIC_CALENDAR_LOCATION;
+  const location = PUBLIC_CALENDAR_LOCATION;
 
   const ics = cal
     ? [
@@ -1426,7 +1358,100 @@ function PowerIcon() {
   );
 }
 
-function InviteLinkButton({ referralCode, onLoginRequested }) {
+// ── Subscribe: the one way to join the community list ──
+function SubscribeForm({ onSubscribed }) {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [referrer, setReferrer] = useState("");
+  const [inboundRefName, setInboundRefName] = useState(null);
+  const [status, setStatus] = useState("idle"); // idle | sending | joined | already | error
+
+  // Arriving through someone's ?ref= link already says who brought them.
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get("ref");
+    if (!code) return;
+    apiLookupRefCode(code)
+      .then(({ found, name: refName }) => {
+        if (found) setInboundRefName(refName);
+      })
+      .catch(() => {});
+  }, []);
+
+  const canSubmit =
+    name.trim().length > 0 && isEmailValid(email) && status !== "sending";
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    if (!canSubmit) return;
+    setStatus("sending");
+    try {
+      const { referralCode, status: joinStatus } = await apiJoinWaitlist({
+        name: name.trim(),
+        contact: email.trim(),
+        referredBy: inboundRefName || referrer.trim() || undefined,
+      });
+      if (referralCode) onSubscribed(referralCode);
+      setStatus(joinStatus === "joined" ? "joined" : "already");
+    } catch {
+      setStatus("error");
+    }
+  }
+
+  if (status === "joined" || status === "already") {
+    return (
+      <p className="j-animate j-section-copy j-subscribe-done">
+        {status === "joined"
+          ? "you're on the list. a letter is on its way (check promotions if it hides)."
+          : "you're already on the list. see you at the next one."}
+      </p>
+    );
+  }
+
+  return (
+    <form className="j-animate j-subscribe" onSubmit={handleSubmit}>
+      <p className="j-section-copy" style={{ marginTop: 28 }}>
+        Add your email to hear about future shows.
+      </p>
+      <input
+        className="j-subscribe-input"
+        type="text"
+        placeholder="your name"
+        autoComplete="name"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+      />
+      <input
+        className="j-subscribe-input"
+        type="email"
+        placeholder="email address"
+        autoComplete="email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+      />
+      {!inboundRefName && (
+        <input
+          className="j-subscribe-input"
+          type="text"
+          placeholder="who brought you here? (optional)"
+          autoComplete="off"
+          value={referrer}
+          onChange={(e) => setReferrer(e.target.value)}
+        />
+      )}
+      <button type="submit" className="j-invite-power" disabled={!canSubmit}>
+        <PowerIcon />
+        <span>{status === "sending" ? "sending" : "subscribe"}</span>
+      </button>
+      {status === "error" && (
+        <p className="j-subscribe-error">
+          the portal flickered. try once more.
+        </p>
+      )}
+    </form>
+  );
+}
+
+function InviteLinkButton({ referralCode }) {
   const [copied, setCopied] = useState(false);
   const inviteUrl = referralCode
     ? `https://lucidsounddomain.com/?ref=${referralCode}`
@@ -1442,20 +1467,6 @@ function InviteLinkButton({ referralCode, onLoginRequested }) {
     }
   }
 
-  if (!referralCode) {
-    return (
-      <button
-        type="button"
-        className="j-animate j-invite-power"
-        onClick={onLoginRequested}
-        aria-label="Login for invite link"
-      >
-        <PowerIcon />
-        <span>login for invite link</span>
-      </button>
-    );
-  }
-
   return (
     <button
       type="button"
@@ -1466,81 +1477,6 @@ function InviteLinkButton({ referralCode, onLoginRequested }) {
       <PowerIcon />
       <span>{copied ? "link copied" : "copy invite link"}</span>
     </button>
-  );
-}
-
-const DOMAIN_MESSAGE =
-  "hello.....can you hear me through the portal......is anyone there...........if you can, im leaving instructions on how to find me. when you arrive text or call (408) 409-4482 or +1 (408) 821-2952 to enter.";
-
-function DomainScreen({ onBack }) {
-  const [visible, setVisible] = useState(false);
-  const [displayed, setDisplayed] = useState("");
-  const [showCursor, setShowCursor] = useState(true);
-  const indexRef = useRef(0);
-  const timeoutRef = useRef(null);
-
-  useEffect(() => {
-    if (prefersReducedMotion()) {
-      setVisible(true);
-      return;
-    }
-
-    const t = setTimeout(() => setVisible(true), 80);
-    return () => clearTimeout(t);
-  }, []);
-
-  // Start typing after fade-in settles
-  useEffect(() => {
-    if (!visible) return;
-    if (prefersReducedMotion()) {
-      setDisplayed(DOMAIN_MESSAGE);
-      setShowCursor(false);
-      return;
-    }
-
-    function typeNext() {
-      if (indexRef.current >= DOMAIN_MESSAGE.length) {
-        // Done — blink cursor a few times then hide it
-        setTimeout(() => setShowCursor(false), 2800);
-        return;
-      }
-
-      const char = DOMAIN_MESSAGE[indexRef.current];
-      indexRef.current += 1;
-      setDisplayed(DOMAIN_MESSAGE.slice(0, indexRef.current));
-
-      // Variable delay: slower on dots/spaces for dramatic pauses, faster on regular chars
-      const prev = DOMAIN_MESSAGE[indexRef.current - 2];
-      let delay = 42 + Math.random() * 35; // base ~42-77ms
-      if (char === ".") delay = 320 + Math.random() * 180;
-      else if (char === " " && prev === ".")
-        delay = 600 + Math.random() * 400; // long pause after dot runs
-      else if (char === " ") delay = 60 + Math.random() * 35;
-      else if (char === ",") delay = 180 + Math.random() * 80;
-
-      timeoutRef.current = setTimeout(typeNext, delay);
-    }
-
-    const startDelay = setTimeout(typeNext, 900);
-    return () => {
-      clearTimeout(startDelay);
-      clearTimeout(timeoutRef.current);
-    };
-  }, [visible]);
-
-  return (
-    <div className={`domain-screen${visible ? " is-visible" : ""}`}>
-      <div className="domain-screen-glow" />
-      <div className="domain-screen-content">
-        <p className="domain-screen-text">
-          {displayed}
-          {showCursor && <span className="domain-cursor">|</span>}
-        </p>
-      </div>
-      <button className="domain-screen-back" onClick={onBack}>
-        ← back
-      </button>
-    </div>
   );
 }
 
@@ -1643,58 +1579,13 @@ function HeartbeatGlow({ circleRef }) {
   return <canvas ref={canvasRef} className="heartbeat-glow" />;
 }
 
-function Landing({
-  mode = "entry",
-  onHome,
-  onDomainScreen,
-  onBackHome,
-  imHereEnabled,
-}) {
-  const isAuthMode = mode === "auth";
+function Landing({ onHome }) {
   const [bg] = useState(
     () =>
       LANDING_BACKGROUNDS[
         Math.floor(Math.random() * LANDING_BACKGROUNDS.length)
       ],
   );
-
-  // step: 'enter' | 'arrival' → ('name' → 'contact' → 'referral') | ('returning' → 'returning-email'?)
-  const [step, setStep] = useState(() => (isAuthMode ? "arrival" : "enter"));
-  const [name, setName] = useState("");
-  const [contact, setContact] = useState("");
-  const [referrer, setReferrer] = useState("");
-  const [returningName, setReturningName] = useState("");
-  const [returningReferralCode, setReturningReferralCode] = useState(null);
-  // ref code from ?ref= URL param — skips the referral step if present
-  const [inboundRefCode, setInboundRefCode] = useState(null);
-  const [inboundRefName, setInboundRefName] = useState(null);
-
-  // Read ?ref= on mount and look up who owns it
-  useEffect(() => {
-    const code = new URLSearchParams(window.location.search).get("ref");
-    if (!code) return;
-    apiLookupRefCode(code)
-      .then(({ found, name: refName }) => {
-        if (found) {
-          setInboundRefCode(code);
-          setInboundRefName(refName);
-        }
-      })
-      .catch(() => {});
-  }, []);
-
-  const showSubmit =
-    step === "name"
-      ? name.trim().length > 0
-      : step === "contact"
-        ? isEmailValid(contact)
-        : step === "referral"
-          ? referrer.trim().length > 0
-          : step === "returning"
-            ? returningName.trim().length > 0
-            : step === "returning-email"
-              ? isEmailValid(contact)
-              : false;
 
   // ── Refs ──
   const skipIntroRef = useRef(null);
@@ -1713,291 +1604,15 @@ function Landing({
   const initiatedTextRef = useRef(null);
   const flashOverlayRef = useRef(null);
 
-  // ── Fade the circle text to a new step ──
-  function fadeToStep(nextStep) {
-    const whoEl = whoTextRef.current;
-    if (whoEl) {
-      whoEl.style.transition = "opacity 0.35s ease, transform 0.35s ease";
-      whoEl.style.opacity = "0";
-      whoEl.style.transform = "translateY(-10px)";
-      setTimeout(() => {
-        setStep(nextStep);
-        if (whoEl) {
-          whoEl.style.transform = "translateY(10px)";
-          requestAnimationFrame(() =>
-            requestAnimationFrame(() => {
-              whoEl.style.opacity = "1";
-              whoEl.style.transform = "translateY(0)";
-            }),
-          );
-        }
-      }, 380);
-    } else {
-      setStep(nextStep);
-    }
-  }
-
-  // ── Submit: name step → go to contact ──
-  function handleNameSubmit() {
-    if (!name.trim()) return;
-    fadeToStep("contact");
-  }
-
-  // ── Submit: contact step → skip referral if we have an inbound ref code ──
-  function handleContactSubmit() {
-    if (!isEmailValid(contact)) return;
-    if (inboundRefCode) {
-      // Already know the referrer — submit directly
-      triggerPower();
-    } else {
-      fadeToStep("referral");
-    }
-  }
-
-  // ── Arrival choice: first arrival → name step ──
-  function handleFirstArrival() {
-    // Run skip now (pauses intro animations, nulls itself) so the parent
-    // onClick bubble doesn't re-run it and undo our fade-out below.
-    skipIntroRef.current?.();
-    const wtEl = welcomeTextRef.current;
-    if (wtEl) {
-      wtEl.style.transition = "opacity 0.4s ease, transform 0.4s ease";
-      wtEl.style.opacity = "0";
-      wtEl.style.transform = "translateY(-10px)";
-    }
-    setStep("name");
-    const wqEl = whoTextRef.current;
-    if (wqEl) {
-      wqEl.style.opacity = "0";
-      wqEl.style.transform = "translateY(12px)";
-      setTimeout(() => {
-        if (wqEl) {
-          wqEl.style.transition = "opacity 0.5s ease, transform 0.5s ease";
-          wqEl.style.opacity = "1";
-          wqEl.style.transform = "translateY(0)";
-        }
-      }, 350);
-    }
-    setTimeout(() => {
-      const lineEl = lineRef.current;
-      if (lineEl) {
-        lineEl.style.transform = "scaleX(0)";
-        const ln = { sx: 0 };
-        animate(ln, {
-          sx: 1,
-          duration: 800,
-          ease: "out(1.5)",
-          onRender: () => {
-            lineEl.style.transform = `scaleX(${ln.sx})`;
-          },
-        });
-      }
-    }, 100);
-  }
-
   function handleEnterDomain() {
     skipIntroRef.current?.();
-    handlePowerPress(null);
-  }
-
-  // ── Arrival choice: returning → check name in DB ──
-  function handleArrivalReturning() {
-    skipIntroRef.current?.();
-    const wtEl = welcomeTextRef.current;
-    if (wtEl) {
-      wtEl.style.transition = "opacity 0.4s ease, transform 0.4s ease";
-      wtEl.style.opacity = "0";
-      wtEl.style.transform = "translateY(-10px)";
-    }
-    setStep("returning");
-    const wqEl = whoTextRef.current;
-    if (wqEl) {
-      wqEl.style.opacity = "0";
-      wqEl.style.transform = "translateY(12px)";
-      setTimeout(() => {
-        if (wqEl) {
-          wqEl.style.transition = "opacity 0.5s ease, transform 0.5s ease";
-          wqEl.style.opacity = "1";
-          wqEl.style.transform = "translateY(0)";
-        }
-      }, 350);
-    }
-    setTimeout(() => {
-      const lineEl = lineRef.current;
-      if (lineEl) {
-        lineEl.style.transform = "scaleX(0)";
-        const ln = { sx: 0 };
-        animate(ln, {
-          sx: 1,
-          duration: 800,
-          ease: "out(1.5)",
-          onRender: () => {
-            lineEl.style.transform = `scaleX(${ln.sx})`;
-          },
-        });
-      }
-    }, 100);
-  }
-
-  const [isPressing, setIsPressing] = useState(false);
-  const [rejectionMode, setRejectionMode] = useState(false);
-
-  // ── Back: return to previous step ──
-  function handleBack() {
-    setRejectionMode(false);
-    if (step === "name" || step === "returning") {
-      // Restore "welcome" in the circle and go back to arrival buttons
-      const wqEl = whoTextRef.current;
-      if (wqEl) {
-        wqEl.style.transition = "opacity 0.35s ease, transform 0.35s ease";
-        wqEl.style.opacity = "0";
-        wqEl.style.transform = "translateY(-10px)";
-      }
-      const wtEl = welcomeTextRef.current;
-      setTimeout(() => {
-        setStep("arrival");
-        if (wtEl) {
-          wtEl.style.opacity = "0";
-          wtEl.style.transform = "translateY(10px)";
-          requestAnimationFrame(() =>
-            requestAnimationFrame(() => {
-              wtEl.style.transition = "opacity 0.5s ease, transform 0.5s ease";
-              wtEl.style.opacity = "1";
-              wtEl.style.transform = "translateY(0)";
-            }),
-          );
-        }
-      }, 350);
-    } else if (step === "contact") {
-      fadeToStep("name");
-    } else if (step === "referral") {
-      fadeToStep("contact");
-    } else if (step === "returning-email") {
-      setContact("");
-      fadeToStep("returning");
-    }
-  }
-
-  function handleRejection(type = "referral") {
-    const whoEl = whoTextRef.current;
-    if (!whoEl) return;
-    const fade = (out, cb) => {
-      whoEl.style.transition = "opacity 0.35s ease, transform 0.35s ease";
-      whoEl.style.opacity = "0";
-      whoEl.style.transform = `translateY(${out ? -10 : -10}px)`;
-      setTimeout(() => {
-        cb();
-        whoEl.style.transform = "translateY(10px)";
-        requestAnimationFrame(() =>
-          requestAnimationFrame(() => {
-            whoEl.style.opacity = "1";
-            whoEl.style.transform = "translateY(0)";
-          }),
-        );
-      }, 380);
-    };
-    fade(true, () => {
-      setRejectionMode(type);
-      setReferrer("");
-      setReturningName("");
-      setTimeout(() => {
-        fade(true, () => {
-          setRejectionMode(false);
-        });
-      }, 2800);
-    });
-  }
-
-  async function triggerPower() {
-    if (isPressing) return;
-    setIsPressing(true);
-    try {
-      let resolvedReferrer = referrer.trim();
-
-      // If we came in via ?ref= link, skip the name check and use the code directly
-      if (inboundRefCode) {
-        resolvedReferrer = inboundRefName || "";
-      } else {
-        const { found } = await apiCheckReferrer({ name: resolvedReferrer });
-        if (!found) {
-          setIsPressing(false);
-          handleRejection("referral");
-          return;
-        }
-      }
-
-      const { referralCode, status } = await apiJoinWaitlist({
-        name,
-        contact,
-        referredBy: resolvedReferrer || undefined,
-      });
-      setIsPressing(false);
-      handlePowerPress(referralCode, null, status === "joined");
-    } catch {
-      setIsPressing(false);
-      handleRejection("referral");
-    }
-  }
-
-  async function triggerReturning() {
-    if (isPressing) return;
-    setIsPressing(true);
-    try {
-      const { found, referralCode, hasEmail } = await apiCheckReferrer({
-        name: returningName.trim(),
-      });
-      if (!found) {
-        setIsPressing(false);
-        handleRejection("returning");
-        return;
-      }
-      if (!hasEmail) {
-        setIsPressing(false);
-        setReturningReferralCode(referralCode);
-        fadeToStep("returning-email");
-        return;
-      }
-      setIsPressing(false);
-      handlePowerPress(referralCode);
-    } catch {
-      setIsPressing(false);
-      handleRejection("returning");
-    }
-  }
-
-  async function triggerReturningWithEmail() {
-    if (isPressing) return;
-    setIsPressing(true);
-    try {
-      await apiUpdateContactEmail({
-        name: returningName.trim(),
-        email: contact.trim(),
-        referralCode: returningReferralCode,
-      });
-      setIsPressing(false);
-      handlePowerPress(returningReferralCode, null, true);
-    } catch {
-      setIsPressing(false);
-      handleRejection("returning");
-    }
-  }
-
-  function handleSubmit(e) {
-    e?.preventDefault();
-    if (step === "name") handleNameSubmit();
-    else if (step === "contact") handleContactSubmit();
-    else if (step === "referral" && referrer.trim().length > 0) triggerPower();
-    else if (step === "returning" && returningName.trim().length > 0)
-      triggerReturning();
-    else if (step === "returning-email" && isEmailValid(contact))
-      triggerReturningWithEmail();
+    handlePowerPress();
   }
 
   // ── Power button: full shutdown sequence ──
-  function handlePowerPress(referralCode, onComplete = null, isNew = false) {
+  function handlePowerPress() {
     if (prefersReducedMotion()) {
-      if (onComplete) onComplete();
-      else onHome(referralCode, isNew);
+      onHome();
       return;
     }
 
@@ -2089,7 +1704,7 @@ function Landing({
     }
 
     // 6 — navigate after holding white for 0.5s
-    setTimeout(() => (onComplete ? onComplete() : onHome(referralCode, isNew)), 5200);
+    setTimeout(onHome, 5200);
   }
 
   // ── Dock the splash logo in its post-intro top position instead of hiding it ──
@@ -2440,22 +2055,10 @@ function Landing({
 
   return (
     <div
-      className={`landing landing--${mode}${imHereEnabled ? " landing--has-here" : ""}`}
+      className="landing landing--entry"
       onClick={() => skipIntroRef.current?.()}
       onTouchStart={() => skipIntroRef.current?.()}
     >
-      {isAuthMode && onBackHome && (
-        <button
-          type="button"
-          className="landing-back-home"
-          onClick={(e) => {
-            e.stopPropagation();
-            onBackHome();
-          }}
-        >
-          ← back
-        </button>
-      )}
       <div
         ref={bgSlideRef}
         className="bg-slide"
@@ -2492,23 +2095,7 @@ function Landing({
           <span ref={welcomeTextRef} className="circle-text">
             welcome
           </span>
-          <span ref={whoTextRef} className="circle-text">
-            {rejectionMode === "returning" ? (
-              "you're in the right place. we're just having trouble finding you"
-            ) : rejectionMode ? (
-              "this is the right place. that's not the right person"
-            ) : step === "name" || step === "returning" ? (
-              "who are you?"
-            ) : step === "contact" || step === "returning-email" ? (
-              "how do we reach you?"
-            ) : step === "referral" ? (
-              <>
-                who brought you to
-                <br />
-                the domain?
-              </>
-            ) : null}
-          </span>
+          <span ref={whoTextRef} className="circle-text" />
         </div>
 
         <div className="domain-initiated-wrap">
@@ -2520,130 +2107,17 @@ function Landing({
           </span>
         </div>
 
-        <form
-          ref={inputWrapRef}
-          className="waitlist-input-wrap"
-          onSubmit={handleSubmit}
-          autoComplete="off"
-        >
-          {step === "enter" ? (
-            <div className="arrival-choice arrival-choice--single">
-              <button
-                type="button"
-                className="arrival-btn arrival-btn--enter"
-                onClick={handleEnterDomain}
-              >
-                enter the domain
-              </button>
-            </div>
-          ) : step === "arrival" ? (
-            <div
-              className={`arrival-choice${imHereEnabled ? " arrival-choice--has-here" : ""}`}
+        <div ref={inputWrapRef} className="waitlist-input-wrap">
+          <div className="arrival-choice arrival-choice--single">
+            <button
+              type="button"
+              className="arrival-btn arrival-btn--enter"
+              onClick={handleEnterDomain}
             >
-              <button
-                type="button"
-                className="arrival-btn"
-                onClick={handleFirstArrival}
-              >
-                i'm new
-              </button>
-              <button
-                type="button"
-                className="arrival-btn"
-                onClick={handleArrivalReturning}
-              >
-                returning
-              </button>
-              {imHereEnabled && (
-                <button
-                  type="button"
-                  className="arrival-btn arrival-btn--here"
-                  onClick={() => {
-                    skipIntroRef.current?.();
-                    handlePowerPress(null, onDomainScreen);
-                  }}
-                >
-                  i'm here
-                </button>
-              )}
-            </div>
-          ) : (
-            <>
-              <input
-                className="waitlist-input"
-                type={
-                  step === "contact" || step === "returning-email"
-                    ? "email"
-                    : "text"
-                }
-                autoComplete={
-                  step === "contact" || step === "returning-email"
-                    ? "email"
-                    : "off"
-                }
-                placeholder={
-                  step === "name" || step === "returning"
-                    ? "your name"
-                    : step === "contact" || step === "returning-email"
-                      ? "email address"
-                      : "name..."
-                }
-                value={
-                  step === "name"
-                    ? name
-                    : step === "contact" || step === "returning-email"
-                      ? contact
-                      : step === "returning"
-                        ? returningName
-                        : referrer
-                }
-                onChange={(e) =>
-                  step === "name"
-                    ? setName(e.target.value)
-                    : step === "contact" || step === "returning-email"
-                      ? setContact(e.target.value)
-                      : step === "returning"
-                        ? setReturningName(e.target.value)
-                        : setReferrer(e.target.value)
-                }
-              />
-              <div ref={lineRef} className="welcome-line" />
-              <button type="button" className="back-btn" onClick={handleBack}>
-                ← back
-              </button>
-              <button
-                type="submit"
-                onClick={
-                  step === "referral"
-                    ? (e) => {
-                        e.preventDefault();
-                        triggerPower();
-                      }
-                    : step === "returning"
-                      ? (e) => {
-                          e.preventDefault();
-                          triggerReturning();
-                        }
-                      : step === "returning-email"
-                        ? (e) => {
-                            e.preventDefault();
-                            triggerReturningWithEmail();
-                          }
-                        : undefined
-                }
-                className={`submit-btn${showSubmit ? " visible" : ""}${step === "referral" || step === "returning" || step === "returning-email" ? " submit-btn--power" : ""}${isPressing ? " is-pressing" : ""}`}
-              >
-                {step === "referral" ||
-                step === "returning" ||
-                step === "returning-email" ? (
-                  <PowerIcon />
-                ) : (
-                  "enter"
-                )}
-              </button>
-            </>
-          )}
-        </form>
+              enter the domain
+            </button>
+          </div>
+        </div>
       </div>
       <div ref={flashOverlayRef} className="flash-overlay" />
     </div>
