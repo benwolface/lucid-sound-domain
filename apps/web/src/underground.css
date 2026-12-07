@@ -52,12 +52,7 @@ body::after {
   body::after { animation: none; }
 }
 
-/* ── Photos: xeroxed, not graded ── */
-.bg-slide,
-.home-bg {
-  filter: grayscale(1) contrast(1.45) brightness(0.42);
-}
-
+/* ── Photos: xeroxed, not graded (the full-page background keeps its colour) ── */
 .j-domain-img,
 .j-artist-photo,
 .j-artist-statement-image,
@@ -75,16 +70,11 @@ body::after {
 }
 
 /* ── Kill the glow everywhere on the home page ── */
-.home-page *,
-.splash-word {
+.home-page *:not(.home-logo-word) {
   text-shadow: none !important;
 }
 
-/* ── Logo: stacked, tight, like a rubber stamp ── */
-.home-logo-word {
-  color: var(--bone);
-  letter-spacing: 0.08em;
-}
+/* ── Logo keeps its white glow ── */
 
 /* ── Hero ── */
 .home-regulation-title,
@@ -221,12 +211,23 @@ body::after {
   box-shadow: none;
 }
 
+.arrival-btn,
+.arrival-btn:hover,
+.arrival-btn:focus,
+.arrival-btn:active {
+  box-shadow: none !important;
+}
+
 .cal-btn:hover,
 .j-invite-power:hover,
 .arrival-btn:hover {
   background: var(--bone);
   color: var(--ink);
   border-color: var(--bone);
+}
+
+.cal-btn:hover,
+.j-invite-power:hover {
   box-shadow: 4px 4px 0 var(--stamp);
 }
 
@@ -357,4 +358,164 @@ body::after {
 ::selection {
   background: var(--stamp);
   color: var(--ink);
+}
+
+/* ── Paged layout: one heading per page, perforated ticket tabs up top ── */
+.home-page.is-paged {
+  scroll-snap-type: none;
+}
+
+.is-paged .home-first-view,
+.is-paged .j-section,
+.is-paged .j-outro,
+.is-paged .j-timeline-wrap,
+.is-paged .j-timeline-mobile,
+.is-paged .scroll-hint,
+.is-paged .section-scroll-hint {
+  display: none !important;
+}
+
+.is-paged[data-page="home"] .home-first-view {
+  display: flex !important;
+}
+
+.is-paged[data-page="domain"] #j-domain,
+.is-paged[data-page="flow"] #j-flow,
+.is-paged[data-page="contact"] #j-contact,
+.is-paged[data-page="archive"] #j-archive,
+.is-paged[data-page="contribute"] #j-contribute {
+  display: flex !important;
+}
+
+.is-paged[data-page="contribute"] .j-outro {
+  display: flex !important;
+}
+
+.is-paged[data-page="home"] .journey-layout {
+  display: none;
+}
+
+.is-paged .journey-layout {
+  min-height: 0;
+}
+
+.is-paged .journey-sections {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.is-paged .j-section {
+  min-height: 100vh;
+  justify-content: flex-start;
+  padding: calc(var(--sat) + 190px) clamp(20px, 5vw, 64px) 80px;
+  scroll-snap-align: none;
+}
+
+.is-paged .home-first-view {
+  padding-top: calc(var(--sat) + 110px);
+  min-height: 100vh;
+  height: auto;
+}
+
+.page-tabs {
+  position: fixed;
+  top: calc(var(--sat) + 66px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  padding: 0 12px;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s ease;
+  pointer-events: none;
+}
+
+.page-tabs.is-entered {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.page-tabs-row {
+  display: flex;
+  gap: 6px;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px;
+}
+
+.page-tabs-row::-webkit-scrollbar {
+  display: none;
+}
+
+/* A ticket stub: square corners, punched holes down both sides */
+.page-tab {
+  --hole: 4px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 9px 18px 10px;
+  border: none;
+  border-radius: 0;
+  cursor: pointer;
+  background: rgba(233, 228, 216, 0.1);
+  color: var(--bone-dim);
+  font-family: var(--type-mono);
+  text-transform: uppercase;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  -webkit-mask:
+    radial-gradient(var(--hole) at left, #0000 97%, #000) left / 51% 13px repeat-y,
+    radial-gradient(var(--hole) at right, #0000 97%, #000) right / 51% 13px repeat-y;
+  mask:
+    radial-gradient(var(--hole) at left, #0000 97%, #000) left / 51% 13px repeat-y,
+    radial-gradient(var(--hole) at right, #0000 97%, #000) right / 51% 13px repeat-y;
+  transition:
+    background 0.25s ease,
+    color 0.25s ease;
+}
+
+.page-tab:hover {
+  background: rgba(233, 228, 216, 0.22);
+  color: var(--bone);
+}
+
+.page-tab.is-active {
+  background: var(--bone);
+  color: var(--ink);
+}
+
+.page-tab-num {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--stamp);
+}
+
+.page-tab-label {
+  font-size: clamp(0.66rem, 0.9vw, 0.76rem);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+@media (max-width: 768px) {
+  .page-tabs {
+    justify-content: flex-start;
+  }
+
+  .page-tab {
+    padding: 7px 14px 8px;
+  }
+
+  .is-paged .j-section {
+    padding-top: calc(var(--sat) + 160px);
+  }
 }
