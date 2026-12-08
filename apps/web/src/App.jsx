@@ -479,9 +479,9 @@ function Home({
                   meant for connection and the experience we share together.
                 </p>
                 <p className="j-animate j-domain-disclaimer">
-                  Please help protect the listening experience by
-                  refraining from conversation and phone use during
-                  Regulation (8:00-9:00 PM).
+                  Please help protect the listening experience by speaking
+                  low and avoiding phone use during Regulation (8:00-9:00
+                  PM).
                 </p>
               </div>
 

@@ -943,3 +943,15 @@ body { font-weight: 300; }
   line-height: 1.75 !important;
   letter-spacing: 0.02em !important;
 }
+
+/* Listening note: mono, in stamp red. */
+.j-domain-disclaimer {
+  font-family: var(--type-mono) !important;
+  font-weight: 400 !important;
+  font-size: clamp(0.78rem, 0.95vw, 0.88rem) !important;
+  line-height: 1.7 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: none !important;
+  color: var(--stamp) !important;
+}
+.j-domain-disclaimer { text-shadow: 0 0 8px rgba(11, 11, 11, 0.95), 0 0 2px rgba(11, 11, 11, 0.9); }
