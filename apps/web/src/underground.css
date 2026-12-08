@@ -975,3 +975,14 @@ body { font-weight: 300; }
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
+
+/* Listening note: solid red behind the text lines only. */
+.j-highlight {
+  background: var(--stamp);
+  padding: 0.18em 0.3em;
+  margin: 0;
+  border-radius: 0;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.j-domain-disclaimer { line-height: 1.9 !important; }
