@@ -521,21 +521,6 @@ body:has(.landing)::after {
   color: var(--ink);
 }
 
-/* The dancers, inked in the tab's own colour */
-.page-tab-mark {
-  flex: 1;
-  width: 100%;
-  min-height: 0;
-  margin: 2px 0;
-  background: currentColor;
-  -webkit-mask: url("/lsd-mark.png") center / contain no-repeat;
-  mask: url("/lsd-mark.png") center / contain no-repeat;
-}
-
-.page-tab.is-active .page-tab-mark {
-  color: var(--ink);
-}
-
 .page-tab-num {
   align-self: flex-start;
   line-height: 1;
@@ -641,4 +626,53 @@ body:has(.landing)::after {
     padding-top: calc(var(--sat) + 120px);
     padding-left: clamp(32px, 5vw, 72px);
   }
+}
+
+/* ── Sign-off pinned to the bottom of every page: the dancers over
+   "remain present" ── */
+.page-signoff {
+  position: fixed;
+  left: 50%;
+  bottom: calc(14px + var(--sab));
+  z-index: 25;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+.page-signoff.is-entered {
+  opacity: 1;
+}
+
+.page-signoff-mark {
+  width: clamp(44px, 5vw, 58px);
+  aspect-ratio: 1;
+  background: var(--bone);
+  -webkit-mask: url("/lsd-mark.png") center / contain no-repeat;
+  mask: url("/lsd-mark.png") center / contain no-repeat;
+}
+
+.page-signoff-text {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(0.95rem, 1.3vw, 1.1rem);
+  color: var(--bone);
+  letter-spacing: 0.02em;
+}
+
+/* The old outro footer would repeat it on Participate */
+.is-paged .j-outro .home-fixed-footer {
+  display: none;
+}
+
+/* Leave room above the sign-off */
+.is-paged .j-section,
+.is-paged .j-outro {
+  padding-bottom: 150px;
 }
