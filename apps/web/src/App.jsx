@@ -465,8 +465,8 @@ function Home({
               <div className="j-domain-text">
                 <h2 className="j-animate j-section-heading">About</h2>
                 <p className="j-animate j-domain-intro">
-                  The Lucid Sound Domain was born from a desire to
-                  de-stimulate.
+                  The Lucid Sound Domain was born from a desire to regulate
+                  and de-stimulate.
                 </p>
                 <p className="j-animate j-domain-intro">
                   Yet many of us find our way to bodily and spiritual
