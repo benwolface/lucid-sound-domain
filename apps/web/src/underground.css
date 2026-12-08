@@ -999,3 +999,31 @@ body { font-weight: 300; }
     box-sizing: border-box;
   }
 }
+
+/* RSVP as a hand-stamped ticket stub, not a UI pill. */
+.partiful-rsvp-btn {
+  background: transparent !important;
+  color: var(--bone, #e9e4d8) !important;
+  border: 1px dashed rgba(233, 228, 216, 0.55) !important;
+  border-radius: 2px !important;
+  font-size: clamp(0.72rem, 0.98vw, 0.82rem) !important;
+  padding: 9px 22px 8px !important;
+  transform: rotate(-1.5deg);
+  box-shadow: none !important;
+}
+.partiful-rsvp-btn:hover,
+.partiful-rsvp-btn:focus-visible {
+  background: rgba(255, 61, 31, 0.14) !important;
+  border-color: var(--stamp) !important;
+  border-style: solid !important;
+  transform: rotate(0deg) scale(1.04);
+}
+
+/* Soften the hard rules framing the date: thin lines that fade at the ends. */
+.home-next-date {
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  background:
+    linear-gradient(90deg, transparent, rgba(233, 228, 216, 0.5), transparent) top / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent, rgba(233, 228, 216, 0.5), transparent) bottom / 100% 1px no-repeat;
+}
