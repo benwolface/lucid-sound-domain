@@ -858,3 +858,11 @@ body { font-weight: 300; }
 }
 .partiful-rsvp-btn:hover,
 .partiful-rsvp-btn:focus-visible { background: #26221e !important; }
+.partiful-rsvp-btn {
+  font-family: var(--type-mono) !important;
+  font-style: normal;
+  font-weight: 700;
+  font-size: clamp(0.78rem, 1.05vw, 0.9rem) !important;
+  letter-spacing: 0.18em !important;
+}
+.partiful-rsvp-text::after { right: 0.18em; }
