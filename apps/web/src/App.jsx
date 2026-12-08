@@ -470,7 +470,7 @@ function Home({
                 </p>
                 <p className="j-animate j-domain-intro">
                   Yet many of us find our way to bodily and spiritual
-                  regulation through sound: experimental, hypnotic,
+                  regulation through sound. Experimental, hypnotic,
                   reality-altering frequencies experienced in the company of
                   others who listen with an open mind.
                 </p>
