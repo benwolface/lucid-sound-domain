@@ -22,7 +22,7 @@ const CALENDAR_DESCRIPTION =
   "The next portal opens. Arrival details are shared with confirmed guests. lucidsounddomain.com";
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 const DOMAIN_CORE_LINE =
-  "a deep listening dance floor that asks for nothing except your presence";
+  "an intimate, deep listening sound series";
 const PORTAL_RITUALS = ["arrive unrushed", "listen fully", "move when moved"];
 
 function prefersReducedMotion() {
