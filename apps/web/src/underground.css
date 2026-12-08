@@ -149,12 +149,6 @@ body:has(.landing)::after {
   color: rgba(233, 228, 216, 0.78);
 }
 
-.home-next-label::before,
-.home-upcoming-title::before {
-  content: "// ";
-  color: var(--stamp);
-}
-
 /* The date is the loudest thing on the flyer */
 .home-next-date,
 .home-upcoming-date {
