@@ -917,3 +917,19 @@ body { font-weight: 300; }
   }
   .page-tab-label { transition: color 0.3s ease, text-shadow 0.3s ease; }
 }
+
+/* About: the text + image group sits centred on the page, clear of the nav. */
+@media (min-width: 769px) {
+  .is-paged .j-section:has(.j-domain-cols) {
+    margin-left: calc(-1 * (clamp(16px, 2.4vw, 32px) + 88px));
+    width: 100vw;
+    max-width: none;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .is-paged .j-section:has(.j-domain-cols) .j-domain-cols {
+    width: min(1080px, calc(100vw - 2 * (clamp(16px, 2.4vw, 32px) + 88px + 40px)));
+    margin: 0 auto;
+  }
+}
+.j-domain-img { cursor: zoom-in; }
