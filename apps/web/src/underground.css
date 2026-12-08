@@ -742,5 +742,5 @@ body:has(.landing)::after {
 body { font-weight: 300; }
 
 /* Tagline hugs the title; rituals sit apart. */
-.home-regulation-title { margin-bottom: 4px !important; }
-.home-essence { margin-top: 0 !important; margin-bottom: 40px !important; }
+.home-regulation-title { margin-bottom: 2px !important; }
+.home-essence { margin-top: 0 !important; margin-bottom: 16px !important; }
