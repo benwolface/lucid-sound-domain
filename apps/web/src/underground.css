@@ -770,3 +770,29 @@ body { font-weight: 300; }
   color: var(--bone, #e9e4d8);
   text-shadow: 0 0 12px rgba(255, 61, 31, 0.45);
 }
+
+/* Guest name: chrome sweep + slow red pulse. */
+.guest-name {
+  text-shadow: none;
+  background: linear-gradient(
+    100deg,
+    #9a958b 0%, #e9e4d8 30%, #ffffff 45%, #ffb3a6 50%, #ffffff 55%, #e9e4d8 70%, #9a958b 100%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: guest-shine 4.5s linear infinite, guest-pulse 3s ease-in-out infinite;
+}
+.guest-w { animation: guest-pulse 3s ease-in-out infinite; }
+@keyframes guest-shine {
+  from { background-position: 125% 0; }
+  to { background-position: -125% 0; }
+}
+@keyframes guest-pulse {
+  0%, 100% { filter: drop-shadow(0 0 2px rgba(255, 61, 31, 0.25)); }
+  50% { filter: drop-shadow(0 0 10px rgba(255, 61, 31, 0.8)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guest-name, .guest-w { animation: none; }
+}
