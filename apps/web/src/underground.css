@@ -740,3 +740,7 @@ body:has(.landing)::after {
 
 /* Labels use light DM Mono; headings stay in Akira Expanded. */
 body { font-weight: 300; }
+
+/* Tagline hugs the title; rituals sit apart. */
+.home-regulation-title { margin-bottom: 4px !important; }
+.home-essence { margin-top: 0 !important; margin-bottom: 40px !important; }
