@@ -475,8 +475,8 @@ function Home({
                   others who listen with an open mind.
                 </p>
                 <p className="j-animate j-domain-intro">
-                  This series creates space for both: a cozy, intimate room
-                  meant for connection and the experience we share together.
+                  This series creates space for both. A cozy, intimate room
+                  meant for connection and the experiences we share together.
                 </p>
                 <p className="j-animate j-domain-disclaimer">
                   <span className="j-highlight">
