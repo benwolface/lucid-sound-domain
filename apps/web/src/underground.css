@@ -447,9 +447,11 @@ body:has(.landing)::after {
   pointer-events: auto;
 }
 
+/* One connected sheet: neighbouring half-holes meet as full holes
+   along a shared tear line. */
 .page-tabs-row {
   display: flex;
-  gap: 6px;
+  gap: 0;
   max-width: 100%;
   overflow-x: auto;
   scrollbar-width: none;
