@@ -873,3 +873,6 @@ body { font-weight: 300; }
 /* More room around the RSVP. */
 .home-next-guest { margin-bottom: 20px !important; }
 .partiful-rsvp { margin-bottom: 4px !important; }
+
+/* Next portal date in stamp red. */
+.home-next-date { color: var(--stamp) !important; }
