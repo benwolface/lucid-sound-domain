@@ -978,7 +978,7 @@ body { font-weight: 300; }
 
 /* Listening note: solid red behind the text lines only. */
 .j-highlight {
-  background: var(--stamp);
+  background: #9e2a1c;
   padding: 0.18em 0.3em;
   margin: 0;
   border-radius: 0;
