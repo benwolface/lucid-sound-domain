@@ -1056,3 +1056,7 @@ body { font-weight: 300; }
   .is-paged .j-subscribe > * { max-width: 420px; width: 100%; }
   .is-paged .j-subscribe > .j-invite-power { width: auto; align-self: flex-start; }
 }
+@media (min-width: 769px) {
+  /* Program: schedule spans the same centred column as its heading. */
+  .is-paged .j-section > .j-attend-schedule { max-width: none !important; }
+}
