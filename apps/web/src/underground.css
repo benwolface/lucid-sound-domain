@@ -738,18 +738,5 @@ body:has(.landing)::after {
   color: var(--bone-dim);
 }
 
-/* Soft, eclectic type: wonky Fraunces for headings, light DM Mono for labels.
-   The LUCID SOUND DOMAIN mark keeps Akira. */
-.home-regulation-title,
-.j-section-heading,
-.home-upcoming-date,
-.j-artist-card-name,
-.home-next-date {
-  font-family: var(--type-soft) !important;
-  font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144;
-  font-weight: 500 !important;
-  text-transform: lowercase;
-  letter-spacing: -0.01em !important;
-}
-.home-regulation-title { font-style: italic; font-size: clamp(48px, 7.5vw, 104px) !important; text-transform: uppercase; letter-spacing: 0.02em !important; }
+/* Labels use light DM Mono; headings stay in Akira Expanded. */
 body { font-weight: 300; }
