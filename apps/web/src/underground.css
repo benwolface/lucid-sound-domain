@@ -620,9 +620,15 @@ body:has(.landing)::after {
     width: 88px;
   }
 
+  /* Stays centred on the page, under the logo; the narrow centre column
+     clears the side nav on its own. */
   .is-paged .home-first-view {
     padding-top: 0;
-    padding-left: calc(clamp(16px, 2.4vw, 32px) + 88px);
+  }
+
+  /* Narrow windows: shrink the column evenly so it never runs under the nav */
+  .is-paged .home-center {
+    width: min(680px, calc(100vw - 2 * (clamp(16px, 2.4vw, 32px) + 88px + 16px)));
   }
 
   .is-paged .journey-sections {
