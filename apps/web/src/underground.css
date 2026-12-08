@@ -408,12 +408,12 @@ body::after {
 .is-paged .j-section {
   min-height: 100vh;
   justify-content: flex-start;
-  padding: calc(var(--sat) + 190px) clamp(20px, 5vw, 64px) 80px;
+  padding: calc(var(--sat) + 210px) clamp(20px, 5vw, 64px) 80px;
   scroll-snap-align: none;
 }
 
 .is-paged .home-first-view {
-  padding-top: calc(var(--sat) + 110px);
+  padding-top: calc(var(--sat) + 180px);
   min-height: 100vh;
   height: auto;
 }
@@ -454,15 +454,21 @@ body::after {
   display: none;
 }
 
-/* A ticket stub: square corners, punched holes down both sides */
+/* A square stamp: punched holes on all four edges. The dotted layer
+   punches holes along a grid that lands on the edges; the solid
+   content-box layer fills the middle back in so only the border ring is
+   perforated. */
 .page-tab {
   --hole: 4px;
+  --pitch: 12px;
   flex-shrink: 0;
+  width: 96px;
+  aspect-ratio: 1;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   align-items: flex-start;
-  gap: 3px;
-  padding: 9px 18px 10px;
+  padding: 12px 11px;
   border: none;
   border-radius: 0;
   cursor: pointer;
@@ -470,14 +476,17 @@ body::after {
   color: var(--bone-dim);
   font-family: var(--type-mono);
   text-transform: uppercase;
+  text-align: left;
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   -webkit-mask:
-    radial-gradient(var(--hole) at left, #0000 97%, #000) left / 51% 13px repeat-y,
-    radial-gradient(var(--hole) at right, #0000 97%, #000) right / 51% 13px repeat-y;
+    radial-gradient(var(--hole), #0000 97%, #000)
+      calc(var(--pitch) / -2) calc(var(--pitch) / -2) / var(--pitch) var(--pitch) round,
+    linear-gradient(#000 0 0) content-box;
   mask:
-    radial-gradient(var(--hole) at left, #0000 97%, #000) left / 51% 13px repeat-y,
-    radial-gradient(var(--hole) at right, #0000 97%, #000) right / 51% 13px repeat-y;
+    radial-gradient(var(--hole), #0000 97%, #000)
+      calc(var(--pitch) / -2) calc(var(--pitch) / -2) / var(--pitch) var(--pitch) round,
+    linear-gradient(#000 0 0) content-box;
   transition:
     background 0.25s ease,
     color 0.25s ease;
@@ -501,9 +510,9 @@ body::after {
 }
 
 .page-tab-label {
-  font-size: clamp(0.66rem, 0.9vw, 0.76rem);
+  font-size: 0.6rem;
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.06em;
 }
 
 @media (max-width: 768px) {
@@ -512,10 +521,16 @@ body::after {
   }
 
   .page-tab {
-    padding: 7px 14px 8px;
+    width: 74px;
+    padding: 10px 8px;
+  }
+
+  .page-tab-label {
+    font-size: 0.48rem;
+    letter-spacing: 0.02em;
   }
 
   .is-paged .j-section {
-    padding-top: calc(var(--sat) + 160px);
+    padding-top: calc(var(--sat) + 170px);
   }
 }
