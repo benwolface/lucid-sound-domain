@@ -592,3 +592,47 @@ body:has(.landing)::after {
 .circle-inner-white {
   z-index: 3;
 }
+
+/* ── Desktop: the stamp sheet runs down the left side ── */
+@media (min-width: 769px) {
+  .page-tabs {
+    top: 0;
+    bottom: 0;
+    left: clamp(16px, 2.4vw, 32px);
+    right: auto;
+    padding: 0;
+    align-items: center;
+    transform: translateX(-6px);
+  }
+
+  .page-tabs.is-entered {
+    transform: none;
+  }
+
+  .page-tabs-row {
+    flex-direction: column;
+    max-height: calc(100vh - 24px);
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .page-tab {
+    width: 88px;
+  }
+
+  .is-paged .home-first-view {
+    padding-top: 0;
+    padding-left: calc(clamp(16px, 2.4vw, 32px) + 88px);
+  }
+
+  .is-paged .journey-sections {
+    max-width: none;
+    padding-left: calc(clamp(16px, 2.4vw, 32px) + 88px);
+  }
+
+  .is-paged .j-section {
+    max-width: 1180px;
+    padding-top: calc(var(--sat) + 120px);
+    padding-left: clamp(32px, 5vw, 72px);
+  }
+}
