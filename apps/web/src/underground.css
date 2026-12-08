@@ -52,6 +52,12 @@ body::after {
   body::after { animation: none; }
 }
 
+/* No grain on the entry screen: blended over the strobing splash words it
+   drew a box around each word's layer. */
+body:has(.landing)::after {
+  display: none;
+}
+
 /* ── Photos: xeroxed, not graded (the full-page background keeps its colour) ── */
 .j-domain-img,
 .j-artist-photo,
