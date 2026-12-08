@@ -14,7 +14,8 @@
   --bone-dim: rgba(233, 228, 216, 0.55);
   --bone-faint: rgba(233, 228, 216, 0.22);
   --stamp: #ff3d1f;
-  --type-mono: "Courier Prime", "Courier New", ui-monospace, monospace;
+  --type-mono: "DM Mono", "Courier Prime", ui-monospace, monospace;
+  --type-soft: "Fraunces", "Cormorant Garamond", Georgia, serif;
 }
 
 html,
@@ -322,7 +323,8 @@ body:has(.landing)::after {
   border-radius: 0;
 }
 
-.j-artist-card-name {
+.j-artist-card-name,
+.home-next-date {
   font-family: "Akira Expanded", sans-serif;
   text-transform: uppercase;
   font-size: clamp(1rem, 1.8vw, 1.4rem);
@@ -735,3 +737,19 @@ body:has(.landing)::after {
   font-size: clamp(0.95rem, 1.3vw, 1.08rem);
   color: var(--bone-dim);
 }
+
+/* Soft, eclectic type: wonky Fraunces for headings, light DM Mono for labels.
+   The LUCID SOUND DOMAIN mark keeps Akira. */
+.home-regulation-title,
+.j-section-heading,
+.home-upcoming-date,
+.j-artist-card-name,
+.home-next-date {
+  font-family: var(--type-soft) !important;
+  font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144;
+  font-weight: 500 !important;
+  text-transform: lowercase;
+  letter-spacing: -0.01em !important;
+}
+.home-regulation-title { font-style: italic; font-size: clamp(56px, 9vw, 120px) !important; }
+body { font-weight: 300; }
