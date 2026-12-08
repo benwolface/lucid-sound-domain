@@ -1245,7 +1245,7 @@ function PartifulRsvp({ url }) {
         target="_blank"
         rel="noopener noreferrer"
       >
-        rsvp on partiful <span aria-hidden="true">↗</span>
+        rsvp <span aria-hidden="true">↗</span>
       </a>
     </div>
   );
