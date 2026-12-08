@@ -363,6 +363,15 @@ function Home({
 
       <PageTabs page={page} onSelect={goToPage} navReady={navReady} />
 
+      {/* ── Sign-off: the dancers above "remain present", on every page ── */}
+      <div
+        className={`page-signoff${navReady ? " is-entered" : ""}`}
+        aria-label="remain present"
+      >
+        <span className="page-signoff-mark" aria-hidden="true" />
+        <p className="page-signoff-text">remain present</p>
+      </div>
+
       {/* ── First viewport ── */}
       <div
         className={`home-first-view${contentReady ? " is-entered" : ""}`}
@@ -867,7 +876,6 @@ function PageTabs({ page, onSelect, navReady }) {
             onClick={() => onSelect(s.id)}
           >
             <span className="page-tab-num">{String(i + 1).padStart(2, "0")}</span>
-            <span className="page-tab-mark" aria-hidden="true" />
             <span className="page-tab-label">{s.label}</span>
           </button>
         ))}
