@@ -125,7 +125,8 @@ function createSampleStore() {
     async updateImHereEnabled(enabled) {
       db.settings.im_here_enabled = enabled;
     },
-    async updatePortalDates({ nextPortalDate, upcomingPortalDate, nextPortalGuest, upcomingPortalGuest }) {
+    async updatePortalDates({ nextPortalDate, upcomingPortalDate, nextPortalGuest, upcomingPortalGuest, nextPortalPartifulUrl }) {
+      if (nextPortalPartifulUrl !== undefined) db.settings.next_portal_partiful_url = nextPortalPartifulUrl || null;
       if (nextPortalDate !== undefined) db.settings.next_portal_date = nextPortalDate || null;
       if (upcomingPortalDate !== undefined) db.settings.upcoming_portal_date = upcomingPortalDate || null;
       if (nextPortalGuest !== undefined) db.settings.next_portal_guest = nextPortalGuest || null;
