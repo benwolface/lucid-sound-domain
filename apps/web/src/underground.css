@@ -782,7 +782,7 @@ body { font-weight: 300; }
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: guest-shine 4.5s linear infinite, guest-pulse 3s ease-in-out infinite;
+  animation: guest-shine 4.5s linear infinite; filter: none;
 }
 .guest-w { animation: guest-pulse-red 3s ease-in-out infinite; }
 @keyframes guest-shine {
@@ -875,7 +875,6 @@ body { font-weight: 300; }
 .partiful-rsvp { margin-bottom: 4px !important; }
 
 /* Next portal date in stamp red. */
-.home-next-date { color: var(--stamp) !important; }
 
 /* One tall engraving of winding stairs printed across the stamp sheet:
    each tab shows its own slice. Desktop column only. */
