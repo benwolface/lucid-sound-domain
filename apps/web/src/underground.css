@@ -1027,3 +1027,32 @@ body { font-weight: 300; }
     linear-gradient(90deg, transparent, rgba(233, 228, 216, 0.5), transparent) top / 100% 1px no-repeat,
     linear-gradient(90deg, transparent, rgba(233, 228, 216, 0.5), transparent) bottom / 100% 1px no-repeat;
 }
+
+/* Every journey section: centred on the page (clear of the nav) and vertically, like About. */
+@media (min-width: 769px) {
+  .is-paged .j-section {
+    margin-left: calc(-1 * (clamp(16px, 2.4vw, 32px) + 88px));
+    width: 100vw;
+    max-width: none;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: 80px !important;
+    padding-bottom: 80px !important;
+    box-sizing: border-box;
+  }
+  .is-paged .j-section > *:not(.section-scroll-hint) {
+    width: min(1080px, calc(100vw - 2 * (clamp(16px, 2.4vw, 32px) + 88px + 40px)));
+    margin-left: auto !important;
+    margin-right: auto !important;
+    box-sizing: border-box;
+  }
+}
+@media (min-width: 769px) {
+  .is-paged .j-section > .j-subscribe { max-width: none !important; }
+  .is-paged .j-subscribe > * { max-width: 420px; width: 100%; }
+  .is-paged .j-subscribe > .j-invite-power { width: auto; align-self: flex-start; }
+}
