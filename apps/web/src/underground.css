@@ -751,5 +751,5 @@ body:has(.landing)::after {
   text-transform: lowercase;
   letter-spacing: -0.01em !important;
 }
-.home-regulation-title { font-style: italic; font-size: clamp(56px, 9vw, 120px) !important; }
+.home-regulation-title { font-style: italic; font-size: clamp(48px, 7.5vw, 104px) !important; text-transform: uppercase; letter-spacing: 0.02em !important; }
 body { font-weight: 300; }
