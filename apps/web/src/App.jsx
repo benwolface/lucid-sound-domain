@@ -1239,7 +1239,6 @@ function PartifulRsvp({ url }) {
   if (!url) return null;
   return (
     <div className="partiful-rsvp">
-      <p className="partiful-rsvp-label">reserve your place</p>
       <a
         className="partiful-rsvp-btn"
         href={url}
@@ -1248,9 +1247,6 @@ function PartifulRsvp({ url }) {
       >
         rsvp on partiful <span aria-hidden="true">↗</span>
       </a>
-      <p className="partiful-rsvp-note">
-        the location arrives with your confirmation
-      </p>
     </div>
   );
 }
