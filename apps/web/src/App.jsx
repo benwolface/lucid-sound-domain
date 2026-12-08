@@ -480,9 +480,8 @@ function Home({
                 </p>
                 <p className="j-animate j-domain-disclaimer">
                   <span className="j-highlight">
-                    Please help protect the listening experience by arriving
-                    15mins early at the latest and speaking low and avoiding
-                    phone use during Regulation (8:00-9:00 PM).
+                    Help protect the listening experience. Arrive before
+                    7:45pm. Voices low and phones away from 8-9pm.
                   </span>
                 </p>
               </div>
