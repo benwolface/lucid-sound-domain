@@ -384,6 +384,7 @@ function Home({
       >
         <div className="home-center">
           <p className="home-regulation-title">Regulation</p>
+          <p className="home-essence">{DOMAIN_CORE_LINE}</p>
           <div className="home-ritual-row" aria-label="Domain ritual">
             {PORTAL_RITUALS.map((ritual, index) => (
               <span key={ritual} className="home-ritual-item">
@@ -396,7 +397,6 @@ function Home({
               </span>
             ))}
           </div>
-          <p className="home-essence">{DOMAIN_CORE_LINE}</p>
           <p className="home-next-label">next portal opening on</p>
           <p className="home-next-date">
             {nextPortalDate
