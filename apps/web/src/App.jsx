@@ -383,7 +383,7 @@ function Home({
         data-section="home"
       >
         <div className="home-center">
-          <p className="home-regulation-title">( Regulation )</p>
+          <p className="home-regulation-title">Regulation</p>
           <p className="home-essence">{DOMAIN_CORE_LINE}</p>
           <div className="home-ritual-row" aria-label="Domain ritual">
             {PORTAL_RITUALS.map((ritual, index) => (
