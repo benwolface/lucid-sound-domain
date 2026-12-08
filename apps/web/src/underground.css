@@ -650,7 +650,7 @@ body:has(.landing)::after {
 }
 
 .page-signoff-mark {
-  width: clamp(44px, 5vw, 58px);
+  width: clamp(76px, 8vw, 100px);
   aspect-ratio: 1;
   background: var(--bone);
   -webkit-mask: url("/lsd-mark.png") center / contain no-repeat;
@@ -674,5 +674,5 @@ body:has(.landing)::after {
 /* Leave room above the sign-off */
 .is-paged .j-section,
 .is-paged .j-outro {
-  padding-bottom: 150px;
+  padding-bottom: 200px;
 }
