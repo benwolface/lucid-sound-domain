@@ -869,3 +869,7 @@ body { font-weight: 300; }
 
 /* Breathing room above the Instagram icon. */
 .home-ig-link { margin-top: 10px !important; }
+
+/* More room around the RSVP. */
+.home-next-guest { margin-bottom: 20px !important; }
+.partiful-rsvp { margin-bottom: 4px !important; }
