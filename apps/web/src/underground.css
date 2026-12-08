@@ -909,11 +909,11 @@ body { font-weight: 300; }
   .page-tab.is-active .page-tab-label { text-shadow: 0 0 6px rgba(233, 228, 216, 0.95); }
 }
 
-/* Hovered tab: title brightens to clean white. */
+/* Hovered tab: title turns stamp red. */
 @media (min-width: 769px) {
   .page-tab:not(.is-active):hover .page-tab-label {
-    color: #ffffff;
-    text-shadow: 0 0 8px rgba(255, 255, 255, 0.55), 0 0 6px rgba(11, 11, 11, 0.9);
+    color: var(--stamp);
+    text-shadow: 0 0 8px rgba(255, 61, 31, 0.5), 0 0 6px rgba(11, 11, 11, 0.9);
   }
   .page-tab-label { transition: color 0.3s ease, text-shadow 0.3s ease; }
 }
