@@ -784,7 +784,7 @@ body { font-weight: 300; }
   color: transparent;
   animation: guest-shine 4.5s linear infinite, guest-pulse 3s ease-in-out infinite;
 }
-.guest-w { animation: guest-pulse 3s ease-in-out infinite; }
+.guest-w { animation: guest-pulse-red 3s ease-in-out infinite; }
 @keyframes guest-shine {
   from { background-position: 125% 0; }
   to { background-position: -125% 0; }
@@ -795,4 +795,8 @@ body { font-weight: 300; }
 }
 @media (prefers-reduced-motion: reduce) {
   .guest-name, .guest-w { animation: none; }
+}
+@keyframes guest-pulse-red {
+  0%, 100% { filter: drop-shadow(0 0 2px rgba(255, 61, 31, 0.25)); }
+  50% { filter: drop-shadow(0 0 10px rgba(255, 61, 31, 0.8)); }
 }
