@@ -464,15 +464,18 @@ function Home({
               <div className="j-domain-text">
                 <h2 className="j-animate j-section-heading">About</h2>
                 <p className="j-animate j-domain-intro">
-                  The Lucid Sound Domain is a deep listening dance floor that
-                  asks for nothing except your presence.
+                  The Lucid Sound Domain was born from a desire to
+                  de-stimulate.
                 </p>
                 <p className="j-animate j-domain-intro">
-                  In return, it offers something rare: uninterrupted
-                  listening.
+                  Yet many of us find our way to bodily and spiritual
+                  regulation through sound: experimental, hypnotic,
+                  reality-altering frequencies experienced in the company of
+                  others who listen with an open mind.
                 </p>
                 <p className="j-animate j-domain-intro">
-                  A place to slow down before moving again.
+                  This series creates space for both: a cozy, intimate room
+                  meant for connection and the experience we share together.
                 </p>
                 <p className="j-animate j-domain-disclaimer">
                   Please help protect the listening experience by
