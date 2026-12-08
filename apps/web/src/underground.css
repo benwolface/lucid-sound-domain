@@ -800,3 +800,50 @@ body { font-weight: 300; }
   0%, 100% { filter: drop-shadow(0 0 2px rgba(255, 61, 31, 0.25)); }
   50% { filter: drop-shadow(0 0 10px rgba(255, 61, 31, 0.8)); }
 }
+
+/* RSVP: soft bone pill, serif caps, slow grow + underline draw. */
+.partiful-rsvp-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  border: none !important;
+  border-radius: 999px !important;
+  padding: 13px 34px 12px !important;
+  background: var(--bone, #e9e4d8) !important;
+  color: #1a1714 !important;
+  box-shadow: none !important;
+  font-family: "Cormorant Garamond", Georgia, serif !important;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 17px !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: transform 0.9s cubic-bezier(0.25, 1.4, 0.45, 1), background 0.9s ease;
+}
+.partiful-rsvp-btn:hover,
+.partiful-rsvp-btn:focus-visible {
+  transform: scale(1.05);
+  background: #f4f0e6 !important;
+}
+.partiful-rsvp-btn:active { transform: scale(0.97); transition-duration: 0.3s; }
+.partiful-rsvp-text {
+  position: relative;
+  padding-bottom: 2px;
+}
+.partiful-rsvp-text::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0.14em;
+  bottom: 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transition: transform 1.1s ease;
+}
+.partiful-rsvp-btn:hover .partiful-rsvp-text::after,
+.partiful-rsvp-btn:focus-visible .partiful-rsvp-text::after { transform: scaleX(1); }
+@media (prefers-reduced-motion: reduce) {
+  .partiful-rsvp-btn, .partiful-rsvp-text::after { transition: none; }
+}
