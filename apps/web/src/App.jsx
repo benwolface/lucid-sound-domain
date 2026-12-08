@@ -1637,21 +1637,13 @@ function Landing({ onHome }) {
   const bgSlideRef = useRef(null);
   const splashRef = useRef(null);
   const welcomeRef = useRef(null);
-  const welcomeTextRef = useRef(null);
   const diskRef = useRef(null);
   const ringRef = useRef(null);
   const circleRef = useRef(null);
-  const inputWrapRef = useRef(null);
-  const lineRef = useRef(null);
   const innerWhiteRef = useRef(null);
   const domainTextRef = useRef(null);
   const initiatedTextRef = useRef(null);
   const flashOverlayRef = useRef(null);
-
-  function handleEnterDomain() {
-    skipIntroRef.current?.();
-    handlePowerPress();
-  }
 
   // ── Enter: the name strobes while "domain / initiated" rises, then white ──
   function handlePowerPress() {
@@ -1665,8 +1657,6 @@ function Landing({ onHome }) {
       bgSlideRef.current,
       diskRef.current,
       ringRef.current,
-      inputWrapRef.current,
-      welcomeTextRef.current,
     ].filter(Boolean);
 
     fadeEls.forEach((el) => {
@@ -1755,42 +1745,29 @@ function Landing({ onHome }) {
     setTimeout(onHome, 3300);
   }
 
-  // ── Intro: portal → typed "welcome... to the..." → the name, inside ──
+  // ── Intro: portal → the name inside it → activation, no button ──
   useEffect(() => {
     const words = [...document.querySelectorAll(".splash-word")];
     const slide = bgSlideRef.current;
     const welcomeWrap = welcomeRef.current;
-    const typedEl = welcomeTextRef.current;
-    const inputWrapEl = inputWrapRef.current;
-    const lineEl = lineRef.current;
     const animations = [];
     const timers = [];
-    const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+    let activated = false;
 
-    const showSettled = () => {
-      if (slide) slide.style.opacity = "1";
-      if (welcomeWrap) welcomeWrap.style.opacity = "1";
-      if (typedEl) typedEl.style.opacity = "0";
-      words.forEach((w) => {
-        w.style.opacity = "1";
-        w.style.filter = "none";
-      });
-      if (inputWrapEl) inputWrapEl.style.opacity = "1";
-      if (lineEl) lineEl.style.transform = "scaleX(1)";
+    const activate = () => {
+      if (activated) return;
+      activated = true;
+      skipIntroRef.current = null;
+      handlePowerPress();
     };
 
     if (DEV_SKIP_INTRO || prefersReducedMotion()) {
-      showSettled();
+      onHome();
       return;
     }
 
     if (slide) slide.style.opacity = "0";
     if (welcomeWrap) welcomeWrap.style.opacity = "0";
-    if (typedEl) {
-      typedEl.textContent = "";
-      typedEl.style.opacity = "1";
-      typedEl.style.transform = "none";
-    }
     words.forEach((word) => {
       word.style.opacity = "0";
       word.style.filter = "blur(6px)";
@@ -1825,53 +1802,18 @@ function Landing({ onHome }) {
       );
     }
 
-    // 2 — slow typed "welcome... / to the..." inside the portal
-    const LINES = ["welcome...", "to the..."];
-    let t = 1700;
-    let typed = "";
-    LINES.forEach((line, li) => {
-      if (li > 0) {
-        t += 600;
-        later(() => {
-          typed += "\n";
-          if (typedEl) typedEl.textContent = typed;
-        }, t);
-      }
-      [...line].forEach((ch) => {
-        t += ch === "." ? 420 : 120;
-        later(() => {
-          typed += ch;
-          if (typedEl) typedEl.textContent = typed;
-        }, t);
-      });
-    });
-    const typedDone = t;
-
-    if (typedEl) {
-      const tf = { o: 1 };
-      animations.push(
-        animate(tf, {
-          o: 0,
-          duration: 800,
-          delay: typedDone + 800,
-          ease: "inOut(2)",
-          onRender: () => {
-            typedEl.style.opacity = tf.o;
-          },
-        }),
-      );
-    }
-
-    // 3 — LUCID / SOUND / DOMAIN build in, inside the portal
-    const nameStart = typedDone + 1700;
+    // 2 — LUCID / SOUND / DOMAIN build in, inside the portal
+    const NAME_START = 1500;
+    const STAGGER = 550;
+    const BUILD = 2000;
     words.forEach((word, i) => {
       const s = { opacity: 0, blur: 6 };
       animations.push(
         animate(s, {
           opacity: 1,
           blur: 0,
-          duration: 2000,
-          delay: nameStart + i * 550,
+          duration: BUILD,
+          delay: NAME_START + i * STAGGER,
           ease: "out(2)",
           onRender: () => {
             word.style.opacity = s.opacity;
@@ -1882,69 +1824,31 @@ function Landing({ onHome }) {
       );
     });
 
-    // 4 — the way in
-    const buttonAt = nameStart + 2 * 550 + 1600;
-    if (inputWrapEl) {
-      const iw = { o: 0 };
-      animations.push(
-        animate(iw, {
-          o: 1,
-          duration: 700,
-          delay: buttonAt,
-          ease: "out(2)",
-          onRender: () => {
-            inputWrapEl.style.opacity = iw.o;
-          },
-        }),
-      );
-    }
-    if (lineEl) {
-      const ln = { sx: 0 };
-      animations.push(
-        animate(ln, {
-          sx: 1,
-          duration: 1600,
-          delay: buttonAt,
-          ease: "out(1.5)",
-          onRender: () => {
-            lineEl.style.transform = `scaleX(${ln.sx})`;
-          },
-        }),
-      );
-    }
+    // 3 — hold the name a beat, then the domain activates on its own
+    timers.push(
+      setTimeout(activate, NAME_START + 2 * STAGGER + BUILD + 1000),
+    );
 
-    // A tap during the intro jumps to the settled portal
+    // A tap skips ahead to the activation
     skipIntroRef.current = () => {
-      skipIntroRef.current = null;
       animations.forEach((a) => {
         try {
           a.pause();
         } catch (_) {}
       });
       timers.forEach(clearTimeout);
-      [slide, welcomeWrap, typedEl, inputWrapEl, ...words].forEach((el) => {
-        if (el) el.style.transition = "opacity 0.35s ease, filter 0.35s ease";
+      if (slide) slide.style.opacity = "1";
+      if (welcomeWrap) welcomeWrap.style.opacity = "1";
+      words.forEach((w) => {
+        w.style.opacity = "1";
+        w.style.filter = "none";
       });
-      if (lineEl) lineEl.style.transition = "transform 0.35s ease";
-      showSettled();
+      activate();
     };
 
     return () => {
       skipIntroRef.current = null;
       timers.forEach(clearTimeout);
-      words.forEach((word) => {
-        word.style.opacity = "0";
-        word.style.filter = "blur(6px)";
-        word.classList.remove("no-grid");
-      });
-      if (welcomeWrap) welcomeWrap.style.opacity = "0";
-      if (typedEl) {
-        typedEl.style.opacity = "0";
-        typedEl.textContent = "";
-      }
-      if (inputWrapEl) inputWrapEl.style.opacity = "0";
-      if (lineEl) lineEl.style.transform = "scaleX(0)";
-      if (slide) slide.style.opacity = "0";
       animations.forEach((a) => a.revert());
     };
   }, []);
@@ -1972,11 +1876,6 @@ function Landing({ onHome }) {
         <div ref={ringRef} className="welcome-ring" />
         <div ref={circleRef} className="welcome-circle">
           <div ref={innerWhiteRef} className="circle-inner-white" />
-          <span
-            ref={welcomeTextRef}
-            className="circle-text circle-text--typed"
-            aria-label="welcome to the"
-          />
           <div ref={splashRef} className="splash splash--in-portal">
             <span className="splash-word" data-word="LUCID">
               LUCID
@@ -1997,18 +1896,6 @@ function Landing({ onHome }) {
           <span ref={initiatedTextRef} className="initiated-text">
             initiated
           </span>
-        </div>
-
-        <div ref={inputWrapRef} className="waitlist-input-wrap">
-          <div className="arrival-choice arrival-choice--single">
-            <button
-              type="button"
-              className="arrival-btn arrival-btn--enter"
-              onClick={handleEnterDomain}
-            >
-              enter the domain
-            </button>
-          </div>
         </div>
       </div>
       <div ref={flashOverlayRef} className="flash-overlay" />
