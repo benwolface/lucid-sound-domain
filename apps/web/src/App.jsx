@@ -407,7 +407,7 @@ function Home({
             {PORTAL_START_LABEL} – {PORTAL_END_LABEL}
           </p>
           {nextPortalGuest && (
-            <p className="home-next-guest">w/{nextPortalGuest}</p>
+            <p className="home-next-guest"><span className="guest-w">w/</span><span className="guest-name">{nextPortalGuest}</span></p>
           )}
           <PartifulRsvp url={nextPortalDate ? nextPortalPartifulUrl : null} />
           <p className="home-upcoming-title">Upcoming portals</p>
@@ -417,7 +417,7 @@ function Home({
               : UPCOMING_DATE_PENDING_COPY}
           </p>
           {upcomingPortalGuest && (
-            <p className="home-upcoming-guest">w/{upcomingPortalGuest}</p>
+            <p className="home-upcoming-guest"><span className="guest-w">w/</span><span className="guest-name">{upcomingPortalGuest}</span></p>
           )}
           <a
             href="https://www.instagram.com/lucidsounddomain/"
