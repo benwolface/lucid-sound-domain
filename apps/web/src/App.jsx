@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { animate } from "animejs";
 import {
   apiJoinWaitlist,
@@ -824,7 +825,8 @@ function ZoomableImage({ src, alt, href }) {
         onClick={() => setOpen(true)}
       />
 
-      {open && (
+      {open &&
+        createPortal(
         <div className="lightbox-overlay" onClick={() => setOpen(false)}>
           <div
             className="lightbox-inner"
@@ -862,7 +864,9 @@ function ZoomableImage({ src, alt, href }) {
             </div>
           </div>
         </div>
-      )}
+          ,
+          document.body,
+        )}
     </>
   );
 }
