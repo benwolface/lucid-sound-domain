@@ -39,6 +39,7 @@ async function seed(store) {
     next_portal_date: nextPortal,
     upcoming_portal_date: isoDate(42),
     next_portal_guest: "Sample Guest DJ",
+    next_portal_partiful_url: "https://partiful.com/e/sample-portal",
     upcoming_portal_guest: null,
     artist1_name: "Sample Artist One",
     artist1_bio: "Placeholder bio for the sample env.",

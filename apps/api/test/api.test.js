@@ -128,3 +128,49 @@ test("welcome email: escapes names in html", () => {
   assert.doesNotMatch(html, /<script>|<b>Ada/);
   assert.match(html, /&lt;b&gt;Ada/);
 });
+
+const ADMIN = { "x-admin-secret": "test-admin-secret" };
+
+test("partiful link: admin saves it and the public settings serve it", async () => {
+  const res = await request("/api/admin/settings", {
+    method: "POST",
+    headers: ADMIN,
+    body: { nextPortalPartifulUrl: "  https://partiful.com/e/abc123  " },
+  });
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).nextPortalPartifulUrl, "https://partiful.com/e/abc123");
+
+  const pub = await (await request("/api/settings")).json();
+  assert.equal(pub.nextPortalPartifulUrl, "https://partiful.com/e/abc123");
+});
+
+test("partiful link: anything but an https partiful.com link is refused", async () => {
+  for (const bad of ["http://partiful.com/e/x", "https://evil.example/partiful.com", "not a url"]) {
+    const res = await request("/api/admin/settings", {
+      method: "POST",
+      headers: ADMIN,
+      body: { nextPortalPartifulUrl: bad },
+    });
+    assert.equal(res.status, 400, bad);
+  }
+  assert.equal(fakeStore.db.settings.next_portal_partiful_url, undefined);
+});
+
+test("partiful link: an empty value clears it", async () => {
+  fakeStore.db.settings = { next_portal_partiful_url: "https://partiful.com/e/old" };
+  const res = await request("/api/admin/settings", {
+    method: "POST",
+    headers: ADMIN,
+    body: { nextPortalPartifulUrl: "" },
+  });
+  assert.equal(res.status, 200);
+  assert.equal(fakeStore.db.settings.next_portal_partiful_url, null);
+});
+
+test("partiful link: saving it needs the admin secret", async () => {
+  const res = await request("/api/admin/settings", {
+    method: "POST",
+    body: { nextPortalPartifulUrl: "https://partiful.com/e/abc123" },
+  });
+  assert.equal(res.status, 401);
+});

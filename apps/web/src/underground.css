@@ -676,3 +676,62 @@ body:has(.landing)::after {
 .is-paged .j-outro {
   padding-bottom: 200px;
 }
+
+/* ── RSVP on Partiful (replaces the calendar buttons) ── */
+.partiful-rsvp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 4px;
+}
+
+.partiful-rsvp-label {
+  font-family: var(--type-mono);
+  font-weight: 700;
+  font-size: clamp(0.7rem, 1vw, 0.82rem);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(233, 228, 216, 0.78);
+}
+
+.partiful-rsvp-label::before {
+  content: "// ";
+  color: var(--stamp);
+}
+
+.partiful-rsvp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 26px;
+  border: 1px solid var(--bone);
+  background: transparent;
+  color: var(--bone);
+  font-family: var(--type-mono);
+  font-weight: 700;
+  font-size: clamp(0.78rem, 1.05vw, 0.9rem);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.partiful-rsvp-btn:hover,
+.partiful-rsvp-btn:focus-visible {
+  background: var(--bone);
+  color: var(--ink);
+  box-shadow: 4px 4px 0 var(--stamp);
+  outline: none;
+}
+
+.partiful-rsvp-note {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(0.95rem, 1.3vw, 1.08rem);
+  color: var(--bone-dim);
+}

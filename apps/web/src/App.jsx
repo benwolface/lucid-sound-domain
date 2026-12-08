@@ -113,6 +113,7 @@ export default function App() {
   const [nextPortalDate, setNextPortalDate] = useState(null);
   const [upcomingPortalDate, setUpcomingPortalDate] = useState(null);
   const [nextPortalGuest, setNextPortalGuest] = useState(null);
+  const [nextPortalPartifulUrl, setNextPortalPartifulUrl] = useState(null);
   const [upcomingPortalGuest, setUpcomingPortalGuest] = useState(null);
   const [artist1Name, setArtist1Name] = useState(null);
   const [artist1Bio, setArtist1Bio] = useState(null);
@@ -128,6 +129,7 @@ export default function App() {
           nextPortalDate,
           upcomingPortalDate,
           nextPortalGuest,
+          nextPortalPartifulUrl,
           upcomingPortalGuest,
           artist1Name,
           artist1Bio,
@@ -139,6 +141,7 @@ export default function App() {
           setNextPortalDate(nextPortalDate ?? null);
           setUpcomingPortalDate(upcomingPortalDate ?? null);
           setNextPortalGuest(nextPortalGuest ?? null);
+          setNextPortalPartifulUrl(nextPortalPartifulUrl ?? null);
           setUpcomingPortalGuest(upcomingPortalGuest ?? null);
           setArtist1Name(artist1Name ?? null);
           setArtist1Bio(artist1Bio ?? null);
@@ -170,6 +173,7 @@ export default function App() {
           nextPortalDate={nextPortalDate}
           upcomingPortalDate={upcomingPortalDate}
           nextPortalGuest={nextPortalGuest}
+          nextPortalPartifulUrl={nextPortalPartifulUrl}
           upcomingPortalGuest={upcomingPortalGuest}
           artist1Name={artist1Name}
           artist1Bio={artist1Bio}
@@ -202,6 +206,7 @@ function Home({
   nextPortalDate,
   upcomingPortalDate,
   nextPortalGuest,
+  nextPortalPartifulUrl,
   upcomingPortalGuest,
   artist1Name,
   artist1Bio,
@@ -404,7 +409,7 @@ function Home({
           {nextPortalGuest && (
             <p className="home-next-guest">w/{nextPortalGuest}</p>
           )}
-          <CalendarButtons nextPortalDate={nextPortalDate} />
+          <PartifulRsvp url={nextPortalDate ? nextPortalPartifulUrl : null} />
           <p className="home-upcoming-title">Upcoming portals</p>
           <p className="home-upcoming-date">
             {upcomingPortalDate
@@ -1229,169 +1234,24 @@ function escapeIcsText(value) {
     .replace(/\n/g, "\\n");
 }
 
-function CalendarButtons({ nextPortalDate }) {
-  const cal = portalCalDates(nextPortalDate);
-  const location = PUBLIC_CALENDAR_LOCATION;
-
-  const ics = cal
-    ? [
-        "BEGIN:VCALENDAR",
-        "VERSION:2.0",
-        "CALSCALE:GREGORIAN",
-        "METHOD:PUBLISH",
-        "PRODID:-//Lucid Sound Domain//EN",
-        "BEGIN:VEVENT",
-        `DTSTART;TZID=${PORTAL_TIME_ZONE}:${cal.start}`,
-        `DTEND;TZID=${PORTAL_TIME_ZONE}:${cal.end}`,
-        "SUMMARY:Lucid Sound Domain - Portal Opening",
-        `DESCRIPTION:${escapeIcsText(CALENDAR_DESCRIPTION)}`,
-        `LOCATION:${escapeIcsText(location)}`,
-        "URL:https://lucidsounddomain.com",
-        "END:VEVENT",
-        "END:VCALENDAR",
-      ].join("\r\n")
-    : null;
-
-  const googleUrl = cal
-    ? "https://calendar.google.com/calendar/render?" +
-      new URLSearchParams({
-        action: "TEMPLATE",
-        text: "Lucid Sound Domain - Portal Opening",
-        dates: `${cal.start}/${cal.end}`,
-        details: CALENDAR_DESCRIPTION,
-        location,
-        ctz: PORTAL_TIME_ZONE,
-      }).toString()
-    : null;
-
-  if (!cal) return null;
-
+// ── RSVP lives on Partiful; the location goes out with the confirmation ──
+function PartifulRsvp({ url }) {
+  if (!url) return null;
   return (
-    <div className="cal-btns">
+    <div className="partiful-rsvp">
+      <p className="partiful-rsvp-label">reserve your place</p>
       <a
-        href={googleUrl}
+        className="partiful-rsvp-btn"
+        href={url}
         target="_blank"
         rel="noopener noreferrer"
-        className="cal-btn"
       >
-        <GoogleCalIcon />
-        add to google calendar
+        rsvp on partiful <span aria-hidden="true">↗</span>
       </a>
-      <a
-        href={"data:text/calendar;charset=utf-8," + encodeURIComponent(ics)}
-        download="lucid-sound-domain-portal.ics"
-        className="cal-btn"
-      >
-        <AppleCalIcon />
-        add to apple calendar
-      </a>
+      <p className="partiful-rsvp-note">
+        the location arrives with your confirmation
+      </p>
     </div>
-  );
-}
-
-function GoogleCalIcon() {
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-    >
-      <rect
-        x="3"
-        y="4"
-        width="18"
-        height="17"
-        rx="2"
-        stroke="currentColor"
-        strokeWidth="1.8"
-      />
-      <line
-        x1="3"
-        y1="9"
-        x2="21"
-        y2="9"
-        stroke="currentColor"
-        strokeWidth="1.8"
-      />
-      <line
-        x1="8"
-        y1="2"
-        x2="8"
-        y2="6"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-      <line
-        x1="16"
-        y1="2"
-        x2="16"
-        y2="6"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function AppleCalIcon() {
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-    >
-      <rect
-        x="3"
-        y="4"
-        width="18"
-        height="17"
-        rx="2"
-        stroke="currentColor"
-        strokeWidth="1.8"
-      />
-      <line
-        x1="3"
-        y1="9"
-        x2="21"
-        y2="9"
-        stroke="currentColor"
-        strokeWidth="1.8"
-      />
-      <line
-        x1="8"
-        y1="2"
-        x2="8"
-        y2="6"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-      <line
-        x1="16"
-        y1="2"
-        x2="16"
-        y2="6"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-      <text
-        x="12"
-        y="19"
-        textAnchor="middle"
-        fontSize="7"
-        fill="currentColor"
-        fontFamily="system-ui"
-      >
-        22
-      </text>
-    </svg>
   );
 }
 

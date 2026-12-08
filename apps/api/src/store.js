@@ -242,13 +242,23 @@ async function getAllParticipants() {
   return data ?? [];
 }
 
+const SETTINGS_COLUMNS =
+  "im_here_enabled, next_portal_date, upcoming_portal_date, next_portal_guest, upcoming_portal_guest, artist1_name, artist1_bio, artist2_name, artist2_bio, artist1_photo_url, artist2_photo_url";
+
 async function getSettings() {
   const { data, error } = await supabase
     .from("app_settings")
-    .select("im_here_enabled, next_portal_date, upcoming_portal_date, next_portal_guest, upcoming_portal_guest, artist1_name, artist1_bio, artist2_name, artist2_bio, artist1_photo_url, artist2_photo_url")
+    .select(`${SETTINGS_COLUMNS}, next_portal_partiful_url`)
     .single();
-  if (error) throw error;
-  return data;
+  if (!error) return data;
+  // Until next_portal_partiful_url is added to app_settings, read without it
+  // so the dates and selectors keep showing.
+  if (error.code === "42703" || /next_portal_partiful_url/.test(error.message || "")) {
+    const fallback = await supabase.from("app_settings").select(SETTINGS_COLUMNS).single();
+    if (fallback.error) throw fallback.error;
+    return { ...fallback.data, next_portal_partiful_url: null };
+  }
+  throw error;
 }
 
 async function updateImHereEnabled(enabled) {
@@ -259,8 +269,9 @@ async function updateImHereEnabled(enabled) {
   if (error) throw error;
 }
 
-async function updatePortalDates({ nextPortalDate, upcomingPortalDate, nextPortalGuest, upcomingPortalGuest }) {
+async function updatePortalDates({ nextPortalDate, upcomingPortalDate, nextPortalGuest, upcomingPortalGuest, nextPortalPartifulUrl }) {
   const updates = {};
+  if (nextPortalPartifulUrl !== undefined) updates.next_portal_partiful_url = nextPortalPartifulUrl || null;
   if (nextPortalDate !== undefined) updates.next_portal_date = nextPortalDate || null;
   if (upcomingPortalDate !== undefined) updates.upcoming_portal_date = upcomingPortalDate || null;
   if (nextPortalGuest !== undefined) updates.next_portal_guest = nextPortalGuest || null;
