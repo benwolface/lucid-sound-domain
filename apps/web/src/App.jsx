@@ -193,7 +193,7 @@ export default function App() {
 
 const JOURNEY_SECTIONS = [
   { id: "home", label: "Regulation" },
-  { id: "domain", label: "Arrival" },
+  { id: "domain", label: "About" },
   { id: "flow", label: "Program" },
   { id: "contact", label: "Selectors" },
   { id: "archive", label: "Archive" },
@@ -462,7 +462,7 @@ function Home({
             <div className="j-domain-cols">
               {/* Left: all text */}
               <div className="j-domain-text">
-                <h2 className="j-animate j-section-heading">Arrival</h2>
+                <h2 className="j-animate j-section-heading">About</h2>
                 <p className="j-animate j-domain-intro">
                   The Lucid Sound Domain is a deep listening dance floor that
                   asks for nothing except your presence.
