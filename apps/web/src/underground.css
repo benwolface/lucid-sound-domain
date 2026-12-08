@@ -460,21 +460,21 @@ body:has(.landing)::after {
   display: none;
 }
 
-/* A square stamp: punched holes on all four edges. The dotted layer
-   punches holes along a grid that lands on the edges; the solid
-   content-box layer fills the middle back in so only the border ring is
-   perforated. */
+/* A square stamp. Half-holes are bitten out of the outer edge only:
+   four thin edge strips carry the holes, a solid centre layer fills the
+   rest, so nothing is punched inside the square. */
 .page-tab {
-  --hole: 4px;
+  --hole: 3.5px;
   --pitch: 12px;
+  --rim: 5px;
   flex-shrink: 0;
   width: 96px;
   aspect-ratio: 1;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  align-items: flex-start;
-  padding: 12px 11px;
+  align-items: center;
+  padding: 9px 8px 10px;
   border: none;
   border-radius: 0;
   cursor: pointer;
@@ -482,17 +482,28 @@ body:has(.landing)::after {
   color: var(--bone-dim);
   font-family: var(--type-mono);
   text-transform: uppercase;
-  text-align: left;
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   -webkit-mask:
-    radial-gradient(var(--hole), #0000 97%, #000)
-      calc(var(--pitch) / -2) calc(var(--pitch) / -2) / var(--pitch) var(--pitch) round,
-    linear-gradient(#000 0 0) content-box;
+    radial-gradient(circle at 50% 0, #0000 var(--hole), #000 calc(var(--hole) + 0.5px))
+      top / var(--pitch) var(--rim) repeat-x,
+    radial-gradient(circle at 50% 100%, #0000 var(--hole), #000 calc(var(--hole) + 0.5px))
+      bottom / var(--pitch) var(--rim) repeat-x,
+    radial-gradient(circle at 0 50%, #0000 var(--hole), #000 calc(var(--hole) + 0.5px))
+      left / var(--rim) var(--pitch) repeat-y,
+    radial-gradient(circle at 100% 50%, #0000 var(--hole), #000 calc(var(--hole) + 0.5px))
+      right / var(--rim) var(--pitch) repeat-y,
+    linear-gradient(#000 0 0) center / calc(100% - 2 * var(--rim)) calc(100% - 2 * var(--rim)) no-repeat;
   mask:
-    radial-gradient(var(--hole), #0000 97%, #000)
-      calc(var(--pitch) / -2) calc(var(--pitch) / -2) / var(--pitch) var(--pitch) round,
-    linear-gradient(#000 0 0) content-box;
+    radial-gradient(circle at 50% 0, #0000 var(--hole), #000 calc(var(--hole) + 0.5px))
+      top / var(--pitch) var(--rim) repeat-x,
+    radial-gradient(circle at 50% 100%, #0000 var(--hole), #000 calc(var(--hole) + 0.5px))
+      bottom / var(--pitch) var(--rim) repeat-x,
+    radial-gradient(circle at 0 50%, #0000 var(--hole), #000 calc(var(--hole) + 0.5px))
+      left / var(--rim) var(--pitch) repeat-y,
+    radial-gradient(circle at 100% 50%, #0000 var(--hole), #000 calc(var(--hole) + 0.5px))
+      right / var(--rim) var(--pitch) repeat-y,
+    linear-gradient(#000 0 0) center / calc(100% - 2 * var(--rim)) calc(100% - 2 * var(--rim)) no-repeat;
   transition:
     background 0.25s ease,
     color 0.25s ease;
@@ -508,7 +519,24 @@ body:has(.landing)::after {
   color: var(--ink);
 }
 
+/* The dancers, inked in the tab's own colour */
+.page-tab-mark {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  margin: 2px 0;
+  background: currentColor;
+  -webkit-mask: url("/lsd-mark.png") center / contain no-repeat;
+  mask: url("/lsd-mark.png") center / contain no-repeat;
+}
+
+.page-tab.is-active .page-tab-mark {
+  color: var(--ink);
+}
+
 .page-tab-num {
+  align-self: flex-start;
+  line-height: 1;
   font-size: 0.6rem;
   font-weight: 700;
   letter-spacing: 0.1em;

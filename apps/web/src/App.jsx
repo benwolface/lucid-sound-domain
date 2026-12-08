@@ -867,6 +867,7 @@ function PageTabs({ page, onSelect, navReady }) {
             onClick={() => onSelect(s.id)}
           >
             <span className="page-tab-num">{String(i + 1).padStart(2, "0")}</span>
+            <span className="page-tab-mark" aria-hidden="true" />
             <span className="page-tab-label">{s.label}</span>
           </button>
         ))}
