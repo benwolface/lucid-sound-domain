@@ -75,8 +75,6 @@ precache, and reloads.
   (write-only); if lost, replace rather than recover.
 - [x] `ADMIN_SECRET` set in Vercel (Preview scoped to `staging-branch` +
   Production), matching local `.env`.
-- [ ] `PORTAL_LOCATION_PRIVATE` set in Vercel/local API env if the exact
-  event address should be revealed after a valid login/session.
 - [x] Sending domain verified in Resend: DKIM (`resend._domainkey.lucidsounddomain.com`) + SPF/MX (`send.lucidsounddomain.com`) are live.
 - [x] DMARC record added (`_dmarc.lucidsounddomain.com`, `p=none`) so Gmail/Yahoo have an alignment signal instead of just DKIM.
 

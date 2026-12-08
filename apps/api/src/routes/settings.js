@@ -1,5 +1,5 @@
 const { Router } = require("express");
-const { findParticipantByReferralCode, getSettings } = require("../store");
+const { getSettings } = require("../store");
 
 function settingsRouter() {
   const router = Router();
@@ -12,6 +12,7 @@ function settingsRouter() {
         nextPortalDate: settings.next_portal_date ?? null,
         upcomingPortalDate: settings.upcoming_portal_date ?? null,
         nextPortalGuest: settings.next_portal_guest ?? null,
+        nextPortalPartifulUrl: settings.next_portal_partiful_url ?? null,
         upcomingPortalGuest: settings.upcoming_portal_guest ?? null,
         artist1Name: settings.artist1_name ?? null,
         artist1Bio: settings.artist1_bio ?? null,
@@ -22,28 +23,7 @@ function settingsRouter() {
       });
     } catch (err) {
       console.error("[settings]", err);
-      return res.json({ imHereEnabled: false, nextPortalDate: null, upcomingPortalDate: null, nextPortalGuest: null, upcomingPortalGuest: null, artist1Name: null, artist1Bio: null, artist2Name: null, artist2Bio: null, artist1PhotoUrl: null, artist2PhotoUrl: null });
-    }
-  });
-
-  router.get("/private", async (req, res) => {
-    const ref = typeof req.query.ref === "string" ? req.query.ref.trim() : "";
-    if (!ref) {
-      return res.status(401).json({ error: "referral code required." });
-    }
-
-    try {
-      const participant = await findParticipantByReferralCode(ref);
-      if (!participant) {
-        return res.status(404).json({ error: "entry not found." });
-      }
-
-      return res.json({
-        portalLocation: process.env.PORTAL_LOCATION_PRIVATE || null,
-      });
-    } catch (err) {
-      console.error("[settings/private]", err);
-      return res.status(500).json({ error: "Failed to fetch private settings." });
+      return res.json({ imHereEnabled: false, nextPortalDate: null, upcomingPortalDate: null, nextPortalGuest: null, nextPortalPartifulUrl: null, upcomingPortalGuest: null, artist1Name: null, artist1Bio: null, artist2Name: null, artist2Bio: null, artist1PhotoUrl: null, artist2PhotoUrl: null });
     }
   });
 

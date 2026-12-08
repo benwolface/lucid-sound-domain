@@ -1,0 +1,1037 @@
+/*
+ * Underground layer: loaded after styles.css.
+ *
+ * The site was reading as a product page: neon-green glow, pill buttons,
+ * orbiting nav rings. This layer pulls it toward a photocopied flyer for a
+ * basement room: bone on black, film grain, typewriter metadata, square
+ * stamped buttons, one red-orange stamp accent, harder black-and-white
+ * images. Layout, copy and behaviour are untouched.
+ */
+
+:root {
+  --ink: #0a0a09;
+  --bone: #e9e4d8;
+  --bone-dim: rgba(233, 228, 216, 0.55);
+  --bone-faint: rgba(233, 228, 216, 0.22);
+  --stamp: #ff3d1f;
+  --type-mono: "DM Mono", "Courier Prime", ui-monospace, monospace;
+  --type-soft: "Fraunces", "Cormorant Garamond", Georgia, serif;
+}
+
+html,
+body,
+.app {
+  background: var(--ink);
+}
+
+body {
+  color: var(--bone);
+}
+
+/* ── Grain: one fixed photocopy-noise sheet over everything ── */
+body::after {
+  content: "";
+  position: fixed;
+  inset: -50%;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.13;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.6 -0.3'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation: grain 0.9s steps(4) infinite;
+}
+
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-3%, 2%); }
+  50% { transform: translate(2%, -3%); }
+  75% { transform: translate(-1%, -2%); }
+  100% { transform: translate(0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::after { animation: none; }
+}
+
+/* No grain on the entry screen: blended over the strobing splash words it
+   drew a box around each word's layer. */
+body:has(.landing)::after {
+  display: none;
+}
+
+/* ── Photos: xeroxed, not graded (the full-page background keeps its colour) ── */
+.j-domain-img,
+.j-artist-photo,
+.j-artist-statement-image,
+.j-domain-image-wrap img,
+.archive-video-thumb,
+.polaroid img {
+  filter: grayscale(1) contrast(1.3) brightness(0.92);
+  transition: filter 0.4s ease;
+}
+
+.j-domain-img:hover,
+.j-artist-photo:hover,
+.polaroid:hover img {
+  filter: grayscale(0.2) contrast(1.15);
+}
+
+/* ── Kill the glow everywhere on the home page ── */
+.home-page *:not(.home-logo-word) {
+  text-shadow: none !important;
+}
+
+/* ── Logo keeps its white glow ── */
+
+/* ── Hero ── */
+.home-regulation-title,
+.j-section-heading {
+  color: var(--bone);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  line-height: 0.92;
+}
+
+.home-regulation-title {
+  font-size: clamp(1.6rem, 5vw, 3.8rem);
+  white-space: nowrap;
+}
+
+.j-section-heading {
+  font-size: clamp(1.8rem, 5vw, 3.8rem);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--bone-faint);
+  display: inline-block;
+}
+
+.home-essence,
+.j-section-copy,
+.j-attend-note,
+.j-domain-intro,
+.j-artist-card-bio {
+  color: var(--bone);
+  font-weight: 500;
+}
+
+.home-essence {
+  font-style: italic;
+}
+
+/* Metadata reads like a typed flyer, not a UI label */
+.home-ritual-item,
+.home-next-label,
+.home-upcoming-title,
+.home-next-time,
+.j-node-label,
+.j-attend-slot,
+.home-footer-copy,
+.j-image-subcaption,
+.j-image-caption-link {
+  font-family: var(--type-mono);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.home-ritual-item {
+  font-size: clamp(0.66rem, 0.95vw, 0.78rem);
+  letter-spacing: 0.12em;
+  color: rgba(233, 228, 216, 0.78);
+}
+
+.home-ritual-divider {
+  color: var(--stamp);
+}
+
+.home-next-label,
+.home-upcoming-title {
+  font-size: clamp(0.7rem, 1vw, 0.82rem);
+  letter-spacing: 0.24em;
+  color: rgba(233, 228, 216, 0.78);
+}
+
+/* The date is the loudest thing on the flyer */
+.home-next-date,
+.home-upcoming-date {
+  font-family: "Akira Expanded", sans-serif;
+  font-weight: 900;
+  text-transform: uppercase;
+  color: var(--bone);
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.home-next-date {
+  font-size: clamp(1.05rem, 2.7vw, 2rem);
+  white-space: nowrap;
+  padding: 10px 14px;
+  border-top: 2px solid var(--bone);
+  border-bottom: 2px solid var(--bone);
+  margin: 4px 0 10px;
+}
+
+.home-upcoming-date {
+  font-size: clamp(0.85rem, 1.6vw, 1.1rem);
+}
+
+.home-next-time {
+  font-size: clamp(0.85rem, 1.3vw, 1rem);
+  letter-spacing: 0.18em;
+  color: var(--bone);
+}
+
+.home-next-guest,
+.home-upcoming-guest {
+  font-style: italic;
+  font-weight: 700;
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  color: var(--stamp);
+}
+
+.home-ig-link,
+.home-footer-ig {
+  color: var(--bone-dim);
+}
+
+.home-ig-link:hover,
+.home-footer-ig:hover {
+  color: var(--stamp);
+}
+
+/* ── Buttons: square, stamped, invert on hover ── */
+.cal-btn,
+.j-invite-power,
+.arrival-btn {
+  border-radius: 0;
+  border: 1px solid var(--bone);
+  background: transparent;
+  color: var(--bone);
+  font-family: var(--type-mono);
+  font-weight: 700;
+  font-size: clamp(0.66rem, 0.9vw, 0.76rem);
+  letter-spacing: 0.16em;
+  box-shadow: none;
+}
+
+.arrival-btn,
+.arrival-btn:hover,
+.arrival-btn:focus,
+.arrival-btn:active {
+  box-shadow: none !important;
+}
+
+.cal-btn:hover,
+.j-invite-power:hover,
+.arrival-btn:hover {
+  background: var(--bone);
+  color: var(--ink);
+  border-color: var(--bone);
+}
+
+.cal-btn:hover,
+.j-invite-power:hover {
+  box-shadow: 4px 4px 0 var(--stamp);
+}
+
+.j-invite-power.is-copied {
+  background: var(--stamp);
+  border-color: var(--stamp);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+.j-subscribe-input {
+  font-family: var(--type-mono);
+  color: var(--bone);
+  border-bottom: 1px solid var(--bone-dim);
+}
+
+.j-subscribe-input:focus {
+  border-bottom-color: var(--stamp);
+}
+
+.j-subscribe-done,
+.j-green {
+  color: var(--stamp);
+}
+
+/* ── Nav: a typed index with a cut mark, not glowing orbits ── */
+.j-track {
+  background: var(--bone-faint);
+}
+
+.j-track-fill {
+  background: var(--bone);
+  box-shadow: none;
+}
+
+.j-node-dot {
+  border-radius: 0;
+  width: 9px;
+  height: 9px;
+  background: var(--ink);
+  box-shadow: 0 0 0 1px var(--bone-dim);
+}
+
+.j-node-ring {
+  display: none;
+}
+
+.j-node.is-active .j-node-dot {
+  transform: none;
+  background: var(--stamp);
+  box-shadow: 0 0 0 1px var(--stamp);
+}
+
+.j-node.is-past .j-node-dot {
+  background: var(--bone);
+  box-shadow: 0 0 0 1px var(--bone);
+}
+
+.j-node-label {
+  font-size: clamp(0.62rem, 0.85vw, 0.72rem);
+  letter-spacing: 0.14em;
+  color: var(--bone-faint);
+}
+
+.j-node.is-active .j-node-label {
+  color: var(--bone);
+}
+
+.j-node.is-past .j-node-label {
+  color: var(--bone-dim);
+}
+
+/* ── Selectors: cut-out cards, hard edges ── */
+.j-artist-card {
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--bone-faint);
+  border-radius: 0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.j-artist-photo-wrap {
+  border-radius: 0;
+}
+
+.j-artist-card-name,
+.home-next-date {
+  font-family: "Akira Expanded", sans-serif;
+  text-transform: uppercase;
+  font-size: clamp(1rem, 1.8vw, 1.4rem);
+  letter-spacing: 0.04em;
+  color: var(--bone);
+  text-shadow: none;
+}
+
+.j-inline-link,
+.j-image-caption-link {
+  color: var(--bone);
+  text-decoration: underline;
+  text-decoration-color: var(--stamp);
+  text-underline-offset: 4px;
+}
+
+.j-inline-link:hover,
+.j-image-caption-link:hover {
+  color: var(--stamp);
+}
+
+/* ── Archive: polaroids become contact-sheet frames ── */
+.polaroid,
+.archive-video-card,
+.lightbox-img {
+  border-radius: 0;
+}
+
+.home-footer-tagline {
+  font-style: italic;
+  color: var(--bone);
+}
+
+.home-footer-copy {
+  color: var(--bone-dim);
+  letter-spacing: 0.2em;
+}
+
+::selection {
+  background: var(--stamp);
+  color: var(--ink);
+}
+
+/* ── Paged layout: one heading per page, perforated ticket tabs up top ── */
+.home-page.is-paged {
+  scroll-snap-type: none;
+}
+
+.is-paged .home-first-view,
+.is-paged .j-section,
+.is-paged .j-outro,
+.is-paged .j-timeline-wrap,
+.is-paged .j-timeline-mobile,
+.is-paged .scroll-hint,
+.is-paged .section-scroll-hint {
+  display: none !important;
+}
+
+.is-paged[data-page="home"] .home-first-view {
+  display: flex !important;
+}
+
+.is-paged[data-page="domain"] #j-domain,
+.is-paged[data-page="flow"] #j-flow,
+.is-paged[data-page="contact"] #j-contact,
+.is-paged[data-page="archive"] #j-archive,
+.is-paged[data-page="contribute"] #j-contribute {
+  display: flex !important;
+}
+
+.is-paged[data-page="contribute"] .j-outro {
+  display: flex !important;
+}
+
+.is-paged[data-page="home"] .journey-layout {
+  display: none;
+}
+
+.is-paged .journey-layout {
+  min-height: 0;
+}
+
+.is-paged .journey-sections {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.is-paged .j-section {
+  min-height: 100vh;
+  justify-content: flex-start;
+  padding: calc(var(--sat) + 210px) clamp(20px, 5vw, 64px) 80px;
+  scroll-snap-align: none;
+}
+
+.is-paged .home-first-view {
+  padding-top: calc(var(--sat) + 180px);
+  min-height: 100vh;
+  height: auto;
+}
+
+.page-tabs {
+  position: fixed;
+  top: calc(var(--sat) + 66px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  padding: 0 12px;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s ease;
+  pointer-events: none;
+}
+
+.page-tabs.is-entered {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+/* One connected sheet: neighbouring half-holes meet as full holes
+   along a shared tear line. */
+.page-tabs-row {
+  display: flex;
+  gap: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px;
+}
+
+.page-tabs-row::-webkit-scrollbar {
+  display: none;
+}
+
+/* A square stamp. Half-holes are bitten out of the outer edge only:
+   four thin edge strips carry the holes, a solid centre layer fills the
+   rest, so nothing is punched inside the square. */
+.page-tab {
+  --hole: 3.5px;
+  --pitch: 12px;
+  --rim: 5px;
+  flex-shrink: 0;
+  width: 96px;
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 8px 10px;
+  border: none;
+  border-radius: 0;
+  cursor: pointer;
+  background: rgba(233, 228, 216, 0.1);
+  color: var(--bone-dim);
+  font-family: var(--type-mono);
+  text-transform: uppercase;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  -webkit-mask:
+    radial-gradient(circle at 50% 0, #0000 var(--hole), #000 calc(var(--hole) + 0.5px))
+      top / var(--pitch) var(--rim) repeat-x,
+    radial-gradient(circle at 50% 100%, #0000 var(--hole), #000 calc(var(--hole) + 0.5px))
+      bottom / var(--pitch) var(--rim) repeat-x,
+    radial-gradient(circle at 0 50%, #0000 var(--hole), #000 calc(var(--hole) + 0.5px))
+      left / var(--rim) var(--pitch) repeat-y,
+    radial-gradient(circle at 100% 50%, #0000 var(--hole), #000 calc(var(--hole) + 0.5px))
+      right / var(--rim) var(--pitch) repeat-y,
+    linear-gradient(#000 0 0) center / calc(100% - 2 * var(--rim)) calc(100% - 2 * var(--rim)) no-repeat;
+  mask:
+    radial-gradient(circle at 50% 0, #0000 var(--hole), #000 calc(var(--hole) + 0.5px))
+      top / var(--pitch) var(--rim) repeat-x,
+    radial-gradient(circle at 50% 100%, #0000 var(--hole), #000 calc(var(--hole) + 0.5px))
+      bottom / var(--pitch) var(--rim) repeat-x,
+    radial-gradient(circle at 0 50%, #0000 var(--hole), #000 calc(var(--hole) + 0.5px))
+      left / var(--rim) var(--pitch) repeat-y,
+    radial-gradient(circle at 100% 50%, #0000 var(--hole), #000 calc(var(--hole) + 0.5px))
+      right / var(--rim) var(--pitch) repeat-y,
+    linear-gradient(#000 0 0) center / calc(100% - 2 * var(--rim)) calc(100% - 2 * var(--rim)) no-repeat;
+  transition:
+    background 0.25s ease,
+    color 0.25s ease;
+}
+
+.page-tab:hover {
+  background: rgba(233, 228, 216, 0.22);
+  color: var(--bone);
+}
+
+.page-tab.is-active {
+  background: var(--bone);
+  color: var(--ink);
+}
+
+.page-tab-num {
+  align-self: flex-start;
+  line-height: 1;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--stamp);
+}
+
+.page-tab-label {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+@media (max-width: 768px) {
+  .page-tabs {
+    justify-content: flex-start;
+  }
+
+  .page-tab {
+    width: 74px;
+    padding: 10px 8px;
+  }
+
+  .page-tab-label {
+    font-size: 0.48rem;
+    letter-spacing: 0.02em;
+  }
+
+  .is-paged .j-section {
+    padding-top: calc(var(--sat) + 170px);
+  }
+}
+
+/* ── Entry: the name lives inside the portal ── */
+.splash--in-portal {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.05em;
+  pointer-events: none;
+}
+
+.splash--in-portal .splash-word {
+  font-size: clamp(1.15rem, 2.7vw, 1.75rem);
+  line-height: 1.15;
+}
+
+.circle-inner-white {
+  z-index: 3;
+}
+
+/* ── Desktop: the stamp sheet runs down the left side ── */
+@media (min-width: 769px) {
+  .page-tabs {
+    top: 0;
+    bottom: 0;
+    left: clamp(16px, 2.4vw, 32px);
+    right: auto;
+    padding: 0;
+    align-items: center;
+    transform: translateX(-6px);
+  }
+
+  .page-tabs.is-entered {
+    transform: none;
+  }
+
+  .page-tabs-row {
+    flex-direction: column;
+    max-height: calc(100vh - 24px);
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .page-tab {
+    width: 88px;
+  }
+
+  /* Stays centred on the page, under the logo; the narrow centre column
+     clears the side nav on its own. */
+  .is-paged .home-first-view {
+    padding-top: 0;
+  }
+
+  /* Narrow windows: shrink the column evenly so it never runs under the nav */
+  .is-paged .home-center {
+    width: min(680px, calc(100vw - 2 * (clamp(16px, 2.4vw, 32px) + 88px + 16px)));
+  }
+
+  .is-paged .journey-sections {
+    max-width: none;
+    padding-left: calc(clamp(16px, 2.4vw, 32px) + 88px);
+  }
+
+  .is-paged .j-section {
+    max-width: 1180px;
+    padding-top: calc(var(--sat) + 120px);
+    padding-left: clamp(32px, 5vw, 72px);
+  }
+}
+
+/* ── Sign-off pinned to the bottom of every page: the dancers over
+   "remain present" ── */
+.page-signoff {
+  position: fixed;
+  left: 50%;
+  bottom: calc(14px + var(--sab));
+  z-index: 25;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+.page-signoff.is-entered {
+  opacity: 1;
+}
+
+.page-signoff-mark {
+  width: clamp(76px, 8vw, 100px);
+  aspect-ratio: 1;
+  background: var(--bone);
+  -webkit-mask: url("/lsd-mark.png") center / contain no-repeat;
+  mask: url("/lsd-mark.png") center / contain no-repeat;
+}
+
+.page-signoff-text {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(0.95rem, 1.3vw, 1.1rem);
+  color: var(--bone);
+  letter-spacing: 0.02em;
+}
+
+/* The old outro footer would repeat it on Participate */
+.is-paged .j-outro .home-fixed-footer {
+  display: none;
+}
+
+/* Leave room above the sign-off */
+.is-paged .j-section,
+.is-paged .j-outro {
+  padding-bottom: 200px;
+}
+
+/* ── RSVP on Partiful (replaces the calendar buttons) ── */
+.partiful-rsvp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 4px;
+}
+
+.partiful-rsvp-label {
+  font-family: var(--type-mono);
+  font-weight: 700;
+  font-size: clamp(0.7rem, 1vw, 0.82rem);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(233, 228, 216, 0.78);
+}
+
+.partiful-rsvp-label::before {
+  content: "// ";
+  color: var(--stamp);
+}
+
+.partiful-rsvp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 26px;
+  border: 1px solid var(--bone);
+  background: transparent;
+  color: var(--bone);
+  font-family: var(--type-mono);
+  font-weight: 700;
+  font-size: clamp(0.78rem, 1.05vw, 0.9rem);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.partiful-rsvp-btn:hover,
+.partiful-rsvp-btn:focus-visible {
+  background: var(--bone);
+  color: var(--ink);
+  box-shadow: 4px 4px 0 var(--stamp);
+  outline: none;
+}
+
+.partiful-rsvp-note {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(0.95rem, 1.3vw, 1.08rem);
+  color: var(--bone-dim);
+}
+
+/* Labels use light DM Mono; headings stay in Akira Expanded. */
+body { font-weight: 300; }
+
+/* Tagline hugs the title; rituals sit apart. */
+.home-regulation-title { margin-bottom: 2px !important; }
+.home-essence { margin-top: 0 !important; margin-bottom: 24px !important; }
+
+/* Portal labels in the stamp red. */
+.home-next-label,
+.home-upcoming-title { color: var(--stamp) !important; }
+
+/* Guest DJ: red stamp chip + flyer-style name. */
+.home-next-guest,
+.home-upcoming-guest {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 10px;
+  font-style: normal !important;
+}
+.guest-w {
+  font-family: var(--type-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--ink, #0b0b0b);
+  background: var(--stamp);
+  padding: 3px 6px 2px;
+  transform: rotate(-4deg);
+  line-height: 1;
+}
+.guest-name {
+  font-family: "Akira Expanded", sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--bone, #e9e4d8);
+  text-shadow: 0 0 12px rgba(255, 61, 31, 0.45);
+}
+
+/* Guest name: chrome sweep + slow white pulse. */
+.guest-name {
+  text-shadow: none;
+  background: linear-gradient(
+    100deg,
+    #9a958b 0%, #e9e4d8 30%, #ffffff 45%, #ffffff 50%, #ffffff 55%, #e9e4d8 70%, #9a958b 100%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: guest-shine 4.5s linear infinite; filter: none;
+}
+.guest-w { animation: guest-pulse-red 3s ease-in-out infinite; }
+@keyframes guest-shine {
+  from { background-position: 125% 0; }
+  to { background-position: -125% 0; }
+}
+@keyframes guest-pulse {
+  0%, 100% { filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.25)); }
+  50% { filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.8)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guest-name, .guest-w { animation: none; }
+}
+@keyframes guest-pulse-red {
+  0%, 100% { filter: drop-shadow(0 0 2px rgba(255, 61, 31, 0.25)); }
+  50% { filter: drop-shadow(0 0 10px rgba(255, 61, 31, 0.8)); }
+}
+
+/* RSVP: soft bone pill, serif caps, slow grow + underline draw. */
+.partiful-rsvp-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  border: none !important;
+  border-radius: 999px !important;
+  padding: 13px 34px 12px !important;
+  background: var(--bone, #e9e4d8) !important;
+  color: #1a1714 !important;
+  box-shadow: none !important;
+  font-family: "Cormorant Garamond", Georgia, serif !important;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 17px !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: transform 0.9s cubic-bezier(0.25, 1.4, 0.45, 1), background 0.9s ease;
+}
+.partiful-rsvp-btn:hover,
+.partiful-rsvp-btn:focus-visible {
+  transform: scale(1.05);
+  background: #f4f0e6 !important;
+}
+.partiful-rsvp-btn:active { transform: scale(0.97); transition-duration: 0.3s; }
+.partiful-rsvp-text {
+  position: relative;
+  padding-bottom: 2px;
+}
+.partiful-rsvp-text::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0.14em;
+  bottom: 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transition: transform 1.1s ease;
+}
+.partiful-rsvp-btn:hover .partiful-rsvp-text::after,
+.partiful-rsvp-btn:focus-visible .partiful-rsvp-text::after { transform: scaleX(1); }
+@media (prefers-reduced-motion: reduce) {
+  .partiful-rsvp-btn, .partiful-rsvp-text::after { transition: none; }
+}
+
+/* RSVP inverted + a touch smaller. */
+.partiful-rsvp-btn {
+  background: #1a1714 !important;
+  color: var(--bone, #e9e4d8) !important;
+  font-size: 15px !important;
+  padding: 11px 28px 10px !important;
+  border: 1px solid rgba(233, 228, 216, 0.4) !important;
+}
+.partiful-rsvp-btn:hover,
+.partiful-rsvp-btn:focus-visible { background: #26221e !important; }
+.partiful-rsvp-btn {
+  font-family: var(--type-mono) !important;
+  font-style: normal;
+  font-weight: 700;
+  font-size: clamp(0.78rem, 1.05vw, 0.9rem) !important;
+  letter-spacing: 0.18em !important;
+}
+.partiful-rsvp-text::after { right: 0.18em; }
+
+/* Breathing room above the Instagram icon. */
+.home-ig-link { margin-top: 10px !important; }
+
+/* More room around the RSVP. */
+.home-next-guest { margin-bottom: 20px !important; }
+.partiful-rsvp { margin-bottom: 4px !important; }
+
+/* Next portal date in stamp red. */
+
+/* One tall engraving of winding stairs printed across the stamp sheet:
+   each tab shows its own slice. Desktop column only. */
+@media (min-width: 769px) {
+  .page-tab { position: relative; isolation: isolate; }
+  .page-tab::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url("/tabs-stairs.svg") 0 0 / 100% 600% no-repeat;
+    opacity: 0.55;
+    mix-blend-mode: screen;
+    filter: contrast(1.1);
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+  }
+  .page-tab:nth-child(2)::before { background-position-y: 20%; }
+  .page-tab:nth-child(3)::before { background-position-y: 40%; }
+  .page-tab:nth-child(4)::before { background-position-y: 60%; }
+  .page-tab:nth-child(5)::before { background-position-y: 80%; }
+  .page-tab:nth-child(6)::before { background-position-y: 100%; }
+  .page-tab:hover::before { opacity: 0.75; }
+  .page-tab.is-active::before {
+    mix-blend-mode: multiply;
+    filter: invert(1) contrast(1.1);
+    opacity: 0.38;
+  }
+  .page-tab-num,
+  .page-tab-label { position: relative; text-shadow: 0 0 6px rgba(11, 11, 11, 0.9); }
+  .page-tab.is-active .page-tab-label { text-shadow: 0 0 6px rgba(233, 228, 216, 0.95); }
+}
+
+/* Hovered tab: title turns stamp red. */
+@media (min-width: 769px) {
+  .page-tab:not(.is-active):hover .page-tab-label {
+    color: var(--stamp);
+    text-shadow: 0 0 8px rgba(255, 61, 31, 0.5), 0 0 6px rgba(11, 11, 11, 0.9);
+  }
+  .page-tab-label { transition: color 0.3s ease, text-shadow 0.3s ease; }
+}
+
+.j-domain-img { cursor: zoom-in; }
+
+/* About copy in the ritual-row mono. */
+.j-domain-intro {
+  font-family: var(--type-mono) !important;
+  font-weight: 300 !important;
+  font-style: normal !important;
+  font-size: clamp(0.92rem, 1.15vw, 1.05rem) !important;
+  line-height: 1.75 !important;
+  letter-spacing: 0.02em !important;
+}
+
+/* Listening note: mono, in stamp red. */
+.j-domain-disclaimer {
+  font-family: var(--type-mono) !important;
+  font-weight: 400 !important;
+  font-size: clamp(0.78rem, 0.95vw, 0.88rem) !important;
+  line-height: 1.7 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: none !important;
+  color: var(--stamp) !important;
+}
+.j-domain-disclaimer { text-shadow: 0 0 8px rgba(11, 11, 11, 0.95), 0 0 2px rgba(11, 11, 11, 0.9); }
+
+/* Listening note: white text under a red highlighter stroke. */
+.j-domain-disclaimer {
+  color: #ffffff !important;
+  text-shadow: none !important;
+}
+.j-highlight {
+  background: linear-gradient(
+    100deg,
+    rgba(255, 61, 31, 0) 0.4em,
+    rgba(255, 61, 31, 0.82) 0.7em,
+    rgba(255, 61, 31, 0.72) 92%,
+    rgba(255, 61, 31, 0) 100%
+  );
+  padding: 0.12em 0.35em;
+  margin: 0 -0.35em;
+  border-radius: 0.6em 0.25em 0.5em 0.3em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Listening note: cream band behind the text lines, dark ink. */
+.j-highlight {
+  background: var(--bone, #e9e4d8);
+  color: #1a1714;
+  padding: 0.18em 0.3em;
+  margin: 0;
+  border-radius: 0;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.j-domain-disclaimer { line-height: 1.9 !important; }
+
+/* About: centre the group vertically in the viewport, like Regulation. */
+@media (min-width: 769px) {
+  .is-paged .j-section:has(.j-domain-cols) {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: 80px !important;
+    padding-bottom: 80px !important;
+    box-sizing: border-box;
+  }
+}
+
+/* RSVP as a hand-stamped ticket stub, not a UI pill. */
+.partiful-rsvp-btn {
+  background: transparent !important;
+  color: var(--bone, #e9e4d8) !important;
+  border: 1px dashed rgba(233, 228, 216, 0.55) !important;
+  border-radius: 2px !important;
+  font-size: clamp(0.72rem, 0.98vw, 0.82rem) !important;
+  padding: 9px 22px 8px !important;
+  transform: rotate(-1.5deg);
+  box-shadow: none !important;
+}
+.partiful-rsvp-btn:hover,
+.partiful-rsvp-btn:focus-visible {
+  background: rgba(255, 61, 31, 0.14) !important;
+  border-color: var(--stamp) !important;
+  border-style: solid !important;
+  transform: rotate(0deg) scale(1.04);
+}
+
+/* Soften the hard rules framing the date: thin lines that fade at the ends. */
+.home-next-date {
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  background:
+    linear-gradient(90deg, transparent, rgba(233, 228, 216, 0.5), transparent) top / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent, rgba(233, 228, 216, 0.5), transparent) bottom / 100% 1px no-repeat;
+}
+
+/* Every journey section: left column, centred vertically. */
+@media (min-width: 769px) {
+  .is-paged .j-section {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: 80px !important;
+    padding-bottom: 80px !important;
+    box-sizing: border-box;
+  }
+}
+@media (min-width: 769px) {
+  .is-paged .j-section > .j-subscribe { max-width: none !important; }
+  .is-paged .j-subscribe > * { max-width: 420px; width: 100%; }
+  .is-paged .j-subscribe > .j-invite-power { width: auto; align-self: flex-start; }
+}
+@media (min-width: 769px) {
+  /* Program: schedule spans the same centred column as its heading. */
+  .is-paged .j-section > .j-attend-schedule { max-width: none !important; }
+}

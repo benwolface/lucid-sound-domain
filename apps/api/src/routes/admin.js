@@ -1,6 +1,7 @@
 const { Router } = require("express");
 const { z } = require("zod");
 const { Resend } = require("resend");
+const { normalizePartifulUrl } = require("../lib/partifulUrl");
 const {
   clearRsvps,
   createArchiveItem,
@@ -101,6 +102,7 @@ function adminRouter() {
         nextPortalDate: settings.next_portal_date ?? null,
         upcomingPortalDate: settings.upcoming_portal_date ?? null,
         nextPortalGuest: settings.next_portal_guest ?? null,
+        nextPortalPartifulUrl: settings.next_portal_partiful_url ?? null,
         upcomingPortalGuest: settings.upcoming_portal_guest ?? null,
         artist1Name: settings.artist1_name ?? null,
         artist1Bio: settings.artist1_bio ?? null,
@@ -128,6 +130,13 @@ function adminRouter() {
       artist2Name,
       artist2Bio,
     } = req.body;
+    let nextPortalPartifulUrl;
+    if (req.body.nextPortalPartifulUrl !== undefined) {
+      nextPortalPartifulUrl = normalizePartifulUrl(req.body.nextPortalPartifulUrl);
+      if (nextPortalPartifulUrl === undefined) {
+        return res.status(400).json({ error: "That is not a https://partiful.com link." });
+      }
+    }
     try {
       if (typeof imHereEnabled === "boolean") {
         await updateImHereEnabled(imHereEnabled);
@@ -136,9 +145,16 @@ function adminRouter() {
         nextPortalDate !== undefined ||
         upcomingPortalDate !== undefined ||
         nextPortalGuest !== undefined ||
-        upcomingPortalGuest !== undefined
+        upcomingPortalGuest !== undefined ||
+        nextPortalPartifulUrl !== undefined
       ) {
-        await updatePortalDates({ nextPortalDate, upcomingPortalDate, nextPortalGuest, upcomingPortalGuest });
+        await updatePortalDates({
+          nextPortalDate,
+          upcomingPortalDate,
+          nextPortalGuest,
+          upcomingPortalGuest,
+          nextPortalPartifulUrl,
+        });
       }
       if (
         artist1Name !== undefined ||
@@ -159,6 +175,7 @@ function adminRouter() {
         nextPortalDate: settings.next_portal_date ?? null,
         upcomingPortalDate: settings.upcoming_portal_date ?? null,
         nextPortalGuest: settings.next_portal_guest ?? null,
+        nextPortalPartifulUrl: settings.next_portal_partiful_url ?? null,
         upcomingPortalGuest: settings.upcoming_portal_guest ?? null,
         artist1Name: settings.artist1_name ?? null,
         artist1Bio: settings.artist1_bio ?? null,

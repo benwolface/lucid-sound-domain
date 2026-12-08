@@ -504,6 +504,14 @@ const HTML = `<!DOCTYPE html>
       </div>
 
       <div class="date-row">
+        <div class="date-label">NEXT PORTAL PARTIFUL LINK (the site's RSVP button goes here; empty hides it)</div>
+        <div class="date-input-row">
+          <input type="url" id="next-portal-partiful" class="input" placeholder="https://partiful.com/e/..." oninput="autosaveField('nextPortalPartifulUrl', 'next-portal-partiful', 'next-portal-partiful-status')" onblur="saveFieldNow('nextPortalPartifulUrl', 'next-portal-partiful', 'next-portal-partiful-status')" />
+        </div>
+        <div class="date-preview" id="next-portal-partiful-status"></div>
+      </div>
+
+      <div class="date-row">
         <div class="date-label">UPCOMING PORTAL DATE</div>
         <div class="date-input-row">
           <input type="date" id="upcoming-portal-date" class="input" oninput="updateDatePreview('upcoming')" onchange="savePortalDate('upcoming')" />
@@ -521,24 +529,6 @@ const HTML = `<!DOCTYPE html>
       </div>
     </div>
 
-    <!-- LSD RSVPS -->
-    <div class="section">
-      <div class="section-header">
-        <div class="section-title">LSD RSVPs</div>
-        <div class="selection-controls">
-          <button class="link-btn" onclick="loadAttendance()">Refresh</button>
-          <button class="link-btn archive-del" onclick="resetAttendance()">Reset all</button>
-        </div>
-      </div>
-      <div class="result-summary">
-        <div class="stat success"><div class="stat-num" id="att-confirmed">—</div><div class="stat-label">Confirmed</div></div>
-        <div class="stat"><div class="stat-num" id="att-remaining">—</div><div class="stat-label">Spots left</div></div>
-        <div class="stat"><div class="stat-num" id="att-waitlist">—</div><div class="stat-label">Waitlist</div></div>
-      </div>
-      <div class="date-preview" id="att-note" style="margin-top:0"></div>
-      <div id="att-lists"></div>
-    </div>
-
     <!-- PARTIFUL SNAPSHOT -->
     <div class="section">
       <div class="section-header">
@@ -550,11 +540,7 @@ const HTML = `<!DOCTYPE html>
         </div>
       </div>
 
-      <div class="date-row" style="margin-top:0">
-        <div class="date-label">PARTIFUL EVENT LINK</div>
-        <input type="url" id="partiful-link" class="input" placeholder="https://partiful.com/e/..." oninput="savePartifulPrefs()" />
-        <div class="partiful-help">Saved locally in this browser as a shortcut. Live RSVP state stays in Partiful; the link alone does not expose guest data.</div>
-      </div>
+      <div class="partiful-help">"Open Partiful" uses the Next Portal Partiful Link above.</div>
 
       <div class="date-row">
         <div class="date-label">ROOM CAPACITY FOR SNAPSHOT</div>
@@ -807,62 +793,18 @@ const HTML = `<!DOCTYPE html>
     loadArchive();
     loadSettings();
     loadAdminArchive();
-    loadAttendance();
     loadPartifulPrefs();
     analyzePartifulCsv();
-  }
-
-  // ── LSD RSVPs (live internal RSVP data) ──
-
-  async function loadAttendance() {
-    try {
-      const res = await fetch("/api/admin/attendance", { headers: { "x-admin-secret": adminSecret } });
-      const data = await res.json();
-      const confirmed = data.attending.length;
-      document.getElementById("att-confirmed").textContent = confirmed;
-      document.getElementById("att-remaining").textContent = Math.max(0, data.hardCap - confirmed);
-      document.getElementById("att-waitlist").textContent = data.waitlist.length;
-      document.getElementById("att-note").textContent = data.portalDate
-        ? \`Portal \${data.portalDate} — logged-in guests see "full" at \${data.publicCap}; hard cap \${data.hardCap} (\${data.hardCap - data.publicCap} held back).\`
-        : "Set a next portal date to open logged-in RSVPs.";
-      const row = (r, i) => \`<div class="att-row"><span class="att-name">\${i != null ? (i + 1) + ". " : ""}\${esc(r.name || "—")}</span><span class="att-contact">\${esc(r.email || r.phone || "")}</span></div>\`;
-      document.getElementById("att-lists").innerHTML =
-        \`<div class="att-group-title">Confirmed (\${confirmed})</div>\` +
-        (data.attending.map(r => row(r)).join("") || '<div class="att-empty">no one yet</div>') +
-        \`<div class="att-group-title">Waitlist — contact in this order (\${data.waitlist.length})</div>\` +
-        (data.waitlist.map((r, i) => row(r, i)).join("") || '<div class="att-empty">empty</div>') +
-        \`<div class="att-group-title">Will not attend (\${data.notAttending.length})</div>\` +
-        (data.notAttending.map(r => row(r)).join("") || '<div class="att-empty">none</div>');
-    } catch (err) {
-      console.error("[attendance]", err);
-    }
-  }
-
-  async function resetAttendance() {
-    if (!confirm("Reset ALL LSD RSVPs for the current portal? Everyone will have to respond again.")) return;
-    try {
-      const res = await fetch("/api/admin/attendance-reset", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-admin-secret": adminSecret },
-      });
-      if (!res.ok) throw new Error("reset failed");
-      loadAttendance();
-    } catch (err) {
-      console.error("[attendance-reset]", err);
-      alert("Reset failed — try again.");
-    }
   }
 
   // ── Partiful snapshot — CSV stays client-side in this admin session ──
 
   function loadPartifulPrefs() {
-    document.getElementById("partiful-link").value = localStorage.getItem("lsd_partiful_link") || "";
     document.getElementById("partiful-capacity").value = localStorage.getItem("lsd_partiful_capacity") || "18";
     renderPartifulLastImported();
   }
 
   function savePartifulPrefs() {
-    localStorage.setItem("lsd_partiful_link", document.getElementById("partiful-link").value.trim());
     localStorage.setItem("lsd_partiful_capacity", document.getElementById("partiful-capacity").value || "18");
   }
 
@@ -886,9 +828,9 @@ const HTML = `<!DOCTYPE html>
   }
 
   function openPartifulLink() {
-    const raw = document.getElementById("partiful-link").value.trim();
+    const raw = document.getElementById("next-portal-partiful").value.trim();
     if (!raw) {
-      alert("Paste the Partiful event link first.");
+      alert("Add the Next Portal Partiful Link first.");
       return;
     }
     try {
@@ -901,11 +843,10 @@ const HTML = `<!DOCTYPE html>
   }
 
   function clearPartifulData() {
-    if (!confirm("Clear the Partiful link and current CSV snapshot from this browser?")) return;
+    if (!confirm("Clear the current CSV snapshot from this browser?")) return;
     localStorage.removeItem("lsd_partiful_link");
     localStorage.removeItem("lsd_partiful_capacity");
     localStorage.removeItem("lsd_partiful_last_imported_at");
-    document.getElementById("partiful-link").value = "";
     document.getElementById("partiful-capacity").value = "18";
     document.getElementById("partiful-csv").value = "";
     document.getElementById("partiful-csv-file").value = "";
@@ -1273,6 +1214,7 @@ const HTML = `<!DOCTYPE html>
       updateDatePreview("upcoming");
     }
     if (data.nextPortalGuest) document.getElementById("next-portal-guest").value = data.nextPortalGuest;
+    if (data.nextPortalPartifulUrl) document.getElementById("next-portal-partiful").value = data.nextPortalPartifulUrl;
     if (data.upcomingPortalGuest) document.getElementById("upcoming-portal-guest").value = data.upcomingPortalGuest;
     if (data.artist1Name) document.getElementById("artist1-name").value = data.artist1Name;
     if (data.artist1Bio) document.getElementById("artist1-bio").value = data.artist1Bio;
@@ -1553,12 +1495,17 @@ const HTML = `<!DOCTYPE html>
     const input = document.getElementById(inputId);
     const status = document.getElementById(statusId);
     if (status) status.textContent = "Saving…";
-    await fetch("/api/admin/settings", {
+    const res = await fetch("/api/admin/settings", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-admin-secret": adminSecret },
       body: JSON.stringify({ [key]: input.value.trim() || null })
     });
     if (!status) return;
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      status.textContent = body.error || "Not saved.";
+      return;
+    }
     status.textContent = "Saved ✓";
     setTimeout(() => { status.textContent = ""; }, 2000);
   }

@@ -1,15 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { animate } from "animejs";
 import {
   apiJoinWaitlist,
-  apiCheckReferrer,
   apiLookupRefCode,
   apiGetArchive,
   apiGetSettings,
-  apiUpdateContactEmail,
-  apiGetPrivateSettings,
-  apiRsvpRespond,
-  apiRsvpStatus,
 } from "./lib/api";
 import "./styles.css";
 
@@ -19,17 +15,15 @@ const DEV_SKIP_INTRO = false;
 const PORTAL_TIME_ZONE = "America/Los_Angeles";
 const PORTAL_START_LABEL = "7:00 PM";
 const PORTAL_FINAL_ARRIVAL_LABEL = "7:45 PM";
-const PORTAL_END_LABEL = "10:30 PM";
+const PORTAL_END_LABEL = "11:30 PM";
 const PORTAL_DATE_PENDING_COPY = "next date opening soon";
 const UPCOMING_DATE_PENDING_COPY = "more soon";
-const PUBLIC_PORTAL_LOCATION = "location revealed after login";
-const PUBLIC_CALENDAR_LOCATION = "Location revealed after login";
-const PRIVATE_LOCATION_PENDING = "location shared with confirmed guests";
+const PUBLIC_CALENDAR_LOCATION = "Location shared on Partiful";
 const CALENDAR_DESCRIPTION =
   "The next portal opens. Arrival details are shared with confirmed guests. lucidsounddomain.com";
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 const DOMAIN_CORE_LINE =
-  "a deep listening dance floor that asks for nothing except your presence";
+  "an intimate, deep listening sound series";
 const PORTAL_RITUALS = ["arrive unrushed", "listen fully", "move when moved"];
 
 function prefersReducedMotion() {
@@ -46,36 +40,51 @@ function scrollMotionOptions() {
 // ── Session persistence ──
 const SESSION_KEY = "lsd_session";
 const SESSION_TTL_MS = 5 * 24 * 60 * 60 * 1000; // 5 days
-const WELCOME_KEY = "lsd_welcome_shown";
+const SUBSCRIBER_KEY = "lsd_subscriber";
 
-function loadSession() {
+// Someone who entered recently skips the entry ritual.
+function hasRecentEntry() {
   try {
     const raw = localStorage.getItem(SESSION_KEY);
-    if (!raw) return null;
-    const { referralCode, ts } = JSON.parse(raw);
+    if (!raw) return false;
+    const { ts } = JSON.parse(raw);
     if (Date.now() - ts > SESSION_TTL_MS) {
       localStorage.removeItem(SESSION_KEY);
-      return null;
+      return false;
     }
-    return { referralCode: referralCode ?? null };
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function saveEntry() {
+  try {
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ ts: Date.now() }));
+  } catch {}
+}
+
+// A subscriber's referral code, for their invite link.
+function loadSubscriberCode() {
+  try {
+    return localStorage.getItem(SUBSCRIBER_KEY);
   } catch {
     return null;
   }
 }
 
-function saveSession(referralCode) {
+function saveSubscriberCode(code) {
   try {
-    localStorage.setItem(
-      SESSION_KEY,
-      JSON.stringify({ referralCode, ts: Date.now() }),
-    );
+    localStorage.setItem(SUBSCRIBER_KEY, code);
   } catch {}
 }
 
 // Landing only uses the two atmospheric shots
+// bg-2-disco.jpg dropped from the entry screen — its mirror-ball facets
+// read as scattered white orbs once dimmed; HeartbeatGlow now draws its
+// own light-ray "paths" instead, fully controllable and orb-free.
 const LANDING_BACKGROUNDS = [
   { url: "/bg-1-sky.jpg", position: "center center", size: "cover" },
-  { url: "/bg-2-disco.jpg", position: "center center", size: "cover" },
 ];
 
 // Home gets all three, including the red one
@@ -99,16 +108,13 @@ function fmtPortalDate(isoDate) {
 
 export default function App() {
   const [screen, setScreen] = useState(() =>
-    loadSession() ? "home" : "landing",
+    hasRecentEntry() ? "home" : "landing",
   );
-  const [referralCode, setReferralCode] = useState(
-    () => loadSession()?.referralCode ?? null,
-  );
-  const [showWelcomeModal, setShowWelcomeModal] = useState(false);
-  const [imHereEnabled, setImHereEnabled] = useState(false);
+  const [referralCode, setReferralCode] = useState(loadSubscriberCode);
   const [nextPortalDate, setNextPortalDate] = useState(null);
   const [upcomingPortalDate, setUpcomingPortalDate] = useState(null);
   const [nextPortalGuest, setNextPortalGuest] = useState(null);
+  const [nextPortalPartifulUrl, setNextPortalPartifulUrl] = useState(null);
   const [upcomingPortalGuest, setUpcomingPortalGuest] = useState(null);
   const [artist1Name, setArtist1Name] = useState(null);
   const [artist1Bio, setArtist1Bio] = useState(null);
@@ -116,16 +122,15 @@ export default function App() {
   const [artist2Bio, setArtist2Bio] = useState(null);
   const [artist1PhotoUrl, setArtist1PhotoUrl] = useState(null);
   const [artist2PhotoUrl, setArtist2PhotoUrl] = useState(null);
-  const [privatePortalLocation, setPrivatePortalLocation] = useState(null);
 
   useEffect(() => {
     apiGetSettings()
       .then(
         ({
-          imHereEnabled,
           nextPortalDate,
           upcomingPortalDate,
           nextPortalGuest,
+          nextPortalPartifulUrl,
           upcomingPortalGuest,
           artist1Name,
           artist1Bio,
@@ -134,10 +139,10 @@ export default function App() {
           artist1PhotoUrl,
           artist2PhotoUrl,
         }) => {
-          setImHereEnabled(!!imHereEnabled);
           setNextPortalDate(nextPortalDate ?? null);
           setUpcomingPortalDate(upcomingPortalDate ?? null);
           setNextPortalGuest(nextPortalGuest ?? null);
+          setNextPortalPartifulUrl(nextPortalPartifulUrl ?? null);
           setUpcomingPortalGuest(upcomingPortalGuest ?? null);
           setArtist1Name(artist1Name ?? null);
           setArtist1Bio(artist1Bio ?? null);
@@ -150,29 +155,14 @@ export default function App() {
       .catch(() => {});
   }, []);
 
-  useEffect(() => {
-    if (!referralCode) {
-      setPrivatePortalLocation(null);
-      return;
-    }
-    apiGetPrivateSettings(referralCode)
-      .then(({ portalLocation }) => {
-        setPrivatePortalLocation(portalLocation || null);
-      })
-      .catch(() => {
-        setPrivatePortalLocation(null);
-      });
-  }, [referralCode]);
-
-  function handleHome(code, isNew = false) {
-    const resolved = code ?? null;
-    saveSession(resolved);
-    setReferralCode(resolved);
+  function handleHome() {
+    saveEntry();
     setScreen("home");
-    if (isNew && !localStorage.getItem(WELCOME_KEY)) {
-      localStorage.setItem(WELCOME_KEY, "1");
-      setShowWelcomeModal(true);
-    }
+  }
+
+  function handleSubscribed(code) {
+    saveSubscriberCode(code);
+    setReferralCode(code);
   }
 
   if (screen === "home")
@@ -180,9 +170,11 @@ export default function App() {
       <>
         <Home
           referralCode={referralCode}
+          onSubscribed={handleSubscribed}
           nextPortalDate={nextPortalDate}
           upcomingPortalDate={upcomingPortalDate}
           nextPortalGuest={nextPortalGuest}
+          nextPortalPartifulUrl={nextPortalPartifulUrl}
           upcomingPortalGuest={upcomingPortalGuest}
           artist1Name={artist1Name}
           artist1Bio={artist1Bio}
@@ -190,57 +182,19 @@ export default function App() {
           artist2Bio={artist2Bio}
           artist1PhotoUrl={artist1PhotoUrl}
           artist2PhotoUrl={artist2PhotoUrl}
-          privatePortalLocation={privatePortalLocation}
-          onLoginRequested={() => setScreen("auth")}
         />
-        {showWelcomeModal && (
-          <WelcomeModal onClose={() => setShowWelcomeModal(false)} />
-        )}
       </>
     );
-  if (screen === "auth")
-    return (
-      <Landing
-        mode="auth"
-        onHome={handleHome}
-        onDomainScreen={() => setScreen("domain")}
-        onBackHome={() => setScreen("home")}
-        imHereEnabled={false}
-        nextPortalDate={nextPortalDate}
-      />
-    );
-  if (screen === "domain")
-    return <DomainScreen onBack={() => setScreen("landing")} />;
   return (
     <div className="app">
-      <Landing
-        mode="entry"
-        onHome={handleHome}
-        onDomainScreen={() => setScreen("domain")}
-        imHereEnabled={false}
-        nextPortalDate={nextPortalDate}
-      />
-    </div>
-  );
-}
-
-function WelcomeModal({ onClose }) {
-  return (
-    <div className="welcome-overlay" onClick={onClose}>
-      <div className="welcome-box" onClick={(e) => e.stopPropagation()}>
-        <button className="welcome-close" onClick={onClose} aria-label="close">
-          ✕
-        </button>
-        <p>a confirmation email has been sent!</p>
-        <p>(if you don't see it, it might be in promos)</p>
-      </div>
+      <Landing onHome={handleHome} />
     </div>
   );
 }
 
 const JOURNEY_SECTIONS = [
   { id: "home", label: "Regulation" },
-  { id: "domain", label: "Arrival" },
+  { id: "domain", label: "About" },
   { id: "flow", label: "Program" },
   { id: "contact", label: "Selectors" },
   { id: "archive", label: "Archive" },
@@ -249,9 +203,11 @@ const JOURNEY_SECTIONS = [
 
 function Home({
   referralCode,
+  onSubscribed,
   nextPortalDate,
   upcomingPortalDate,
   nextPortalGuest,
+  nextPortalPartifulUrl,
   upcomingPortalGuest,
   artist1Name,
   artist1Bio,
@@ -259,17 +215,12 @@ function Home({
   artist2Bio,
   artist1PhotoUrl,
   artist2PhotoUrl,
-  privatePortalLocation,
-  onLoginRequested,
 }) {
-  const isLoggedIn = !!referralCode;
-  const visiblePortalLocation = isLoggedIn
-    ? privatePortalLocation || PRIVATE_LOCATION_PENDING
-    : PUBLIC_PORTAL_LOCATION;
   const [bg] = useState(
     () => HOME_BACKGROUNDS[Math.floor(Math.random() * HOME_BACKGROUNDS.length)],
   );
   const [active, setActive] = useState("home");
+  const [page, setPage] = useState("home");
   const [logoVisible, setLogoVisible] = useState(true);
   const [heroHintVisible, setHeroHintVisible] = useState(true);
   const [bgReady, setBgReady] = useState(false);
@@ -374,13 +325,30 @@ function Home({
     return () => ob.disconnect();
   }, []);
 
-  const scrollToJourney = () =>
-    pageRef.current
-      ?.querySelector("#j-domain")
-      ?.scrollIntoView(scrollMotionOptions());
+  // Paged layout: one heading at a time, picked from the tabs up top.
+  const goToPage = (id) => {
+    setPage(id);
+    setActive(id);
+    activeRef.current = id;
+    if (pageRef.current) pageRef.current.scrollTop = 0;
+  };
+
+  // Reveal the page that just became current (the scroll observer can't
+  // see sections that were display:none when it attached).
+  useEffect(() => {
+    const target = pageRef.current?.querySelector(`[data-section="${page}"]`);
+    if (!target || target.classList.contains("is-visible")) return;
+    const kids = Array.from(target.querySelectorAll(".j-animate"));
+    kids.forEach((child, i) => {
+      child.style.transitionDelay = prefersReducedMotion() ? "0ms" : `${i * 90}ms`;
+    });
+    requestAnimationFrame(() => target.classList.add("is-visible"));
+  }, [page]);
+
+  const scrollToJourney = () => goToPage("domain");
 
   return (
-    <div ref={pageRef} className="home-page">
+    <div ref={pageRef} className="home-page is-paged" data-page={page}>
       {/* Background fixed behind all scroll content */}
       <div
         className={`home-bg${bgReady ? " is-entered" : ""}`}
@@ -398,14 +366,17 @@ function Home({
         <span className="home-logo-word">SOUND</span>
         <span className="home-logo-word">DOMAIN</span>
       </div>
-      <button
-        type="button"
-        className={`home-auth-btn${isLoggedIn ? " is-logged-in" : ""}`}
-        onClick={isLoggedIn ? undefined : onLoginRequested}
-        aria-disabled={isLoggedIn}
+
+      <PageTabs page={page} onSelect={goToPage} navReady={navReady} />
+
+      {/* ── Sign-off: the dancers above "remain present", on every page ── */}
+      <div
+        className={`page-signoff${navReady ? " is-entered" : ""}`}
+        aria-label="remain present"
       >
-        {isLoggedIn ? "portal access" : "login"}
-      </button>
+        <span className="page-signoff-mark" aria-hidden="true" />
+        <p className="page-signoff-text">remain present</p>
+      </div>
 
       {/* ── First viewport ── */}
       <div
@@ -413,7 +384,7 @@ function Home({
         data-section="home"
       >
         <div className="home-center">
-          <p className="home-regulation-title">( Regulation )</p>
+          <p className="home-regulation-title">Regulation</p>
           <p className="home-essence">{DOMAIN_CORE_LINE}</p>
           <div className="home-ritual-row" aria-label="Domain ritual">
             {PORTAL_RITUALS.map((ritual, index) => (
@@ -427,7 +398,7 @@ function Home({
               </span>
             ))}
           </div>
-          <p className="home-next-label">next portal opening on</p>
+          <p className="home-next-label">next portal opening</p>
           <p className="home-next-date">
             {nextPortalDate
               ? fmtPortalDate(nextPortalDate)
@@ -437,16 +408,9 @@ function Home({
             {PORTAL_START_LABEL} – {PORTAL_END_LABEL}
           </p>
           {nextPortalGuest && (
-            <p className="home-next-guest">w/{nextPortalGuest}</p>
+            <p className="home-next-guest"><span className="guest-w">w/</span><span className="guest-name">{nextPortalGuest}</span></p>
           )}
-          <p className="home-next-address">
-            {visiblePortalLocation}
-          </p>
-          <CalendarButtons
-            nextPortalDate={nextPortalDate}
-            portalLocation={visiblePortalLocation}
-            hasPrivateLocation={isLoggedIn && !!privatePortalLocation}
-          />
+          <PartifulRsvp url={nextPortalDate ? nextPortalPartifulUrl : null} />
           <p className="home-upcoming-title">Upcoming portals</p>
           <p className="home-upcoming-date">
             {upcomingPortalDate
@@ -454,7 +418,7 @@ function Home({
               : UPCOMING_DATE_PENDING_COPY}
           </p>
           {upcomingPortalGuest && (
-            <p className="home-upcoming-guest">w/{upcomingPortalGuest}</p>
+            <p className="home-upcoming-guest"><span className="guest-w">w/</span><span className="guest-name">{upcomingPortalGuest}</span></p>
           )}
           <a
             href="https://www.instagram.com/lucidsounddomain/"
@@ -482,7 +446,6 @@ function Home({
             </svg>
           </a>
         </div>
-        {isLoggedIn && <RsvpBlock referralCode={referralCode} />}
         <ScrollHint onClick={scrollToJourney} visible={heroHintVisible} />
       </div>
 
@@ -500,22 +463,26 @@ function Home({
             <div className="j-domain-cols">
               {/* Left: all text */}
               <div className="j-domain-text">
-                <h2 className="j-animate j-section-heading">Arrival</h2>
+                <h2 className="j-animate j-section-heading">About</h2>
                 <p className="j-animate j-domain-intro">
-                  The Lucid Sound Domain is a deep listening dance floor that
-                  asks for nothing except your presence.
+                  The Lucid Sound Domain was born from a desire to regulate
+                  and de-stimulate.
                 </p>
                 <p className="j-animate j-domain-intro">
-                  In return, it offers something rare: uninterrupted
-                  listening.
+                  Yet many of us find our way to bodily and spiritual
+                  regulation through sound. Experimental, hypnotic,
+                  reality-altering frequencies experienced in the company of
+                  others who listen with an open mind.
                 </p>
                 <p className="j-animate j-domain-intro">
-                  A place to slow down before moving again.
+                  This series creates space for both. A cozy, intimate room
+                  meant for connection and the experiences we share together.
                 </p>
                 <p className="j-animate j-domain-disclaimer">
-                  Please help protect the listening experience by
-                  refraining from conversation and phone use during
-                  Regulation (8:00-9:00 PM).
+                  <span className="j-highlight">
+                    Help protect the listening experience. Arrive before
+                    7:45pm. Voices low and phones away from 8-9pm.
+                  </span>
                 </p>
               </div>
 
@@ -665,15 +632,20 @@ function Home({
                 portal@lucidsounddomain.com
               </a>
             </p>
-            <p className="j-animate j-section-copy" style={{ marginTop: 20 }}>
-              Know someone who belongs within the Domain?
-              <br />
-              Share your unique invitation.
-            </p>
-            <InviteLinkButton
-              referralCode={referralCode}
-              onLoginRequested={onLoginRequested}
-            />
+            <SubscribeForm onSubscribed={onSubscribed} />
+            {referralCode && (
+              <>
+                <p
+                  className="j-animate j-section-copy"
+                  style={{ marginTop: 28 }}
+                >
+                  Know someone who belongs within the Domain?
+                  <br />
+                  Share your unique invitation.
+                </p>
+                <InviteLinkButton referralCode={referralCode} />
+              </>
+            )}
             <SectionScrollHint
               nextId="j-outro"
               containerRef={pageRef}
@@ -854,7 +826,8 @@ function ZoomableImage({ src, alt, href }) {
         onClick={() => setOpen(true)}
       />
 
-      {open && (
+      {open &&
+        createPortal(
         <div className="lightbox-overlay" onClick={() => setOpen(false)}>
           <div
             className="lightbox-inner"
@@ -892,8 +865,35 @@ function ZoomableImage({ src, alt, href }) {
             </div>
           </div>
         </div>
-      )}
+          ,
+          document.body,
+        )}
     </>
+  );
+}
+
+// ── Perforated ticket tabs: one per heading, pinned up top ──
+function PageTabs({ page, onSelect, navReady }) {
+  return (
+    <nav
+      className={`page-tabs${navReady ? " is-entered" : ""}`}
+      aria-label="Sections"
+    >
+      <div className="page-tabs-row">
+        {JOURNEY_SECTIONS.map((s, i) => (
+          <button
+            key={s.id}
+            type="button"
+            className={`page-tab${s.id === page ? " is-active" : ""}`}
+            aria-current={s.id === page ? "page" : undefined}
+            onClick={() => onSelect(s.id)}
+          >
+            <span className="page-tab-num">{String(i + 1).padStart(2, "0")}</span>
+            <span className="page-tab-label">{s.label}</span>
+          </button>
+        ))}
+      </div>
+    </nav>
   );
 }
 
@@ -970,91 +970,6 @@ function MobileTimeline({ active, pageRef, navReady }) {
         </a>
       ))}
     </nav>
-  );
-}
-
-// ── RSVP — only visible after someone has portal access ──
-function RsvpBlock({ referralCode }) {
-  const [state, setState] = useState(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    apiRsvpStatus(referralCode)
-      .then(setState)
-      .catch(() => {});
-  }, [referralCode]);
-
-  if (!state || !state.open) return null;
-
-  async function respond(response) {
-    if (busy) return;
-    setBusy(true);
-    setError(null);
-    try {
-      const res = await apiRsvpRespond({ referralCode, response });
-      if (res.status === "full") {
-        setState((s) => ({ ...s, full: true, copy: res.copy }));
-      } else {
-        setState((s) => ({
-          ...s,
-          full: res.full,
-          copy: res.copy,
-          myStatus: res.myStatus,
-        }));
-      }
-    } catch (err) {
-      setError(
-        /404/.test(err?.message || "")
-          ? "we can't find your entry — return through the portal and try again."
-          : "something went wrong — try again.",
-      );
-    }
-    setBusy(false);
-  }
-
-  const { full, copy, myStatus } = state;
-  const attendClosed = full && myStatus !== "attending";
-
-  return (
-    <div className="rsvp-block">
-      <p className="rsvp-capacity">Capacity is limited.</p>
-      <p className="rsvp-copy">{copy || "Will you be attending?"}</p>
-      <div className="rsvp-btns">
-        <button
-          type="button"
-          className={`rsvp-btn${myStatus === "attending" ? " is-pressed" : ""}`}
-          disabled={busy || attendClosed}
-          onClick={() => respond("attending")}
-        >
-          Will attend
-        </button>
-        <button
-          type="button"
-          className={`rsvp-btn${myStatus === "not_attending" ? " is-pressed" : ""}`}
-          disabled={busy}
-          onClick={() => respond("not_attending")}
-        >
-          Will not attend
-        </button>
-      </div>
-      {attendClosed &&
-        (myStatus === "waitlist" ? (
-          <p className="rsvp-state">
-            you're on the list — we'll reach out if a space opens.
-          </p>
-        ) : (
-          <button
-            type="button"
-            className="rsvp-btn rsvp-btn--waitlist"
-            disabled={busy}
-            onClick={() => respond("waitlist")}
-          >
-            join waitlist
-          </button>
-        ))}
-      {error && <p className="rsvp-error">{error}</p>}
-    </div>
   );
 }
 
@@ -1327,173 +1242,20 @@ function escapeIcsText(value) {
     .replace(/\n/g, "\\n");
 }
 
-function CalendarButtons({
-  nextPortalDate,
-  portalLocation = PUBLIC_CALENDAR_LOCATION,
-  hasPrivateLocation = false,
-}) {
-  const cal = portalCalDates(nextPortalDate);
-  const location = hasPrivateLocation ? portalLocation : PUBLIC_CALENDAR_LOCATION;
-
-  const ics = cal
-    ? [
-        "BEGIN:VCALENDAR",
-        "VERSION:2.0",
-        "CALSCALE:GREGORIAN",
-        "METHOD:PUBLISH",
-        "PRODID:-//Lucid Sound Domain//EN",
-        "BEGIN:VEVENT",
-        `DTSTART;TZID=${PORTAL_TIME_ZONE}:${cal.start}`,
-        `DTEND;TZID=${PORTAL_TIME_ZONE}:${cal.end}`,
-        "SUMMARY:Lucid Sound Domain - Portal Opening",
-        `DESCRIPTION:${escapeIcsText(CALENDAR_DESCRIPTION)}`,
-        `LOCATION:${escapeIcsText(location)}`,
-        "URL:https://lucidsounddomain.com",
-        "END:VEVENT",
-        "END:VCALENDAR",
-      ].join("\r\n")
-    : null;
-
-  const googleUrl = cal
-    ? "https://calendar.google.com/calendar/render?" +
-      new URLSearchParams({
-        action: "TEMPLATE",
-        text: "Lucid Sound Domain - Portal Opening",
-        dates: `${cal.start}/${cal.end}`,
-        details: CALENDAR_DESCRIPTION,
-        location,
-        ctz: PORTAL_TIME_ZONE,
-      }).toString()
-    : null;
-
-  if (!cal) return null;
-
+// ── RSVP lives on Partiful; the location goes out with the confirmation ──
+function PartifulRsvp({ url }) {
+  if (!url) return null;
   return (
-    <div className="cal-btns">
+    <div className="partiful-rsvp">
       <a
-        href={googleUrl}
+        className="partiful-rsvp-btn"
+        href={url}
         target="_blank"
         rel="noopener noreferrer"
-        className="cal-btn"
       >
-        <GoogleCalIcon />
-        add to google calendar
-      </a>
-      <a
-        href={"data:text/calendar;charset=utf-8," + encodeURIComponent(ics)}
-        download="lucid-sound-domain-portal.ics"
-        className="cal-btn"
-      >
-        <AppleCalIcon />
-        add to apple calendar
+        <span className="partiful-rsvp-text">rsvp</span>
       </a>
     </div>
-  );
-}
-
-function GoogleCalIcon() {
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-    >
-      <rect
-        x="3"
-        y="4"
-        width="18"
-        height="17"
-        rx="2"
-        stroke="currentColor"
-        strokeWidth="1.8"
-      />
-      <line
-        x1="3"
-        y1="9"
-        x2="21"
-        y2="9"
-        stroke="currentColor"
-        strokeWidth="1.8"
-      />
-      <line
-        x1="8"
-        y1="2"
-        x2="8"
-        y2="6"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-      <line
-        x1="16"
-        y1="2"
-        x2="16"
-        y2="6"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function AppleCalIcon() {
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-    >
-      <rect
-        x="3"
-        y="4"
-        width="18"
-        height="17"
-        rx="2"
-        stroke="currentColor"
-        strokeWidth="1.8"
-      />
-      <line
-        x1="3"
-        y1="9"
-        x2="21"
-        y2="9"
-        stroke="currentColor"
-        strokeWidth="1.8"
-      />
-      <line
-        x1="8"
-        y1="2"
-        x2="8"
-        y2="6"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-      <line
-        x1="16"
-        y1="2"
-        x2="16"
-        y2="6"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-      <text
-        x="12"
-        y="19"
-        textAnchor="middle"
-        fontSize="7"
-        fill="currentColor"
-        fontFamily="system-ui"
-      >
-        22
-      </text>
-    </svg>
   );
 }
 
@@ -1514,7 +1276,100 @@ function PowerIcon() {
   );
 }
 
-function InviteLinkButton({ referralCode, onLoginRequested }) {
+// ── Subscribe: the one way to join the community list ──
+function SubscribeForm({ onSubscribed }) {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [referrer, setReferrer] = useState("");
+  const [inboundRefName, setInboundRefName] = useState(null);
+  const [status, setStatus] = useState("idle"); // idle | sending | joined | already | error
+
+  // Arriving through someone's ?ref= link already says who brought them.
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get("ref");
+    if (!code) return;
+    apiLookupRefCode(code)
+      .then(({ found, name: refName }) => {
+        if (found) setInboundRefName(refName);
+      })
+      .catch(() => {});
+  }, []);
+
+  const canSubmit =
+    name.trim().length > 0 && isEmailValid(email) && status !== "sending";
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    if (!canSubmit) return;
+    setStatus("sending");
+    try {
+      const { referralCode, status: joinStatus } = await apiJoinWaitlist({
+        name: name.trim(),
+        contact: email.trim(),
+        referredBy: inboundRefName || referrer.trim() || undefined,
+      });
+      if (referralCode) onSubscribed(referralCode);
+      setStatus(joinStatus === "joined" ? "joined" : "already");
+    } catch {
+      setStatus("error");
+    }
+  }
+
+  if (status === "joined" || status === "already") {
+    return (
+      <p className="j-animate j-section-copy j-subscribe-done">
+        {status === "joined"
+          ? "you're on the list. a letter is on its way (check promotions if it hides)."
+          : "you're already on the list. see you at the next one."}
+      </p>
+    );
+  }
+
+  return (
+    <form className="j-animate j-subscribe" onSubmit={handleSubmit}>
+      <p className="j-section-copy" style={{ marginTop: 28 }}>
+        Add your email to hear about future shows.
+      </p>
+      <input
+        className="j-subscribe-input"
+        type="text"
+        placeholder="your name"
+        autoComplete="name"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+      />
+      <input
+        className="j-subscribe-input"
+        type="email"
+        placeholder="email address"
+        autoComplete="email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+      />
+      {!inboundRefName && (
+        <input
+          className="j-subscribe-input"
+          type="text"
+          placeholder="who brought you here? (optional)"
+          autoComplete="off"
+          value={referrer}
+          onChange={(e) => setReferrer(e.target.value)}
+        />
+      )}
+      <button type="submit" className="j-invite-power" disabled={!canSubmit}>
+        <PowerIcon />
+        <span>{status === "sending" ? "sending" : "subscribe"}</span>
+      </button>
+      {status === "error" && (
+        <p className="j-subscribe-error">
+          the portal flickered. try once more.
+        </p>
+      )}
+    </form>
+  );
+}
+
+function InviteLinkButton({ referralCode }) {
   const [copied, setCopied] = useState(false);
   const inviteUrl = referralCode
     ? `https://lucidsounddomain.com/?ref=${referralCode}`
@@ -1530,20 +1385,6 @@ function InviteLinkButton({ referralCode, onLoginRequested }) {
     }
   }
 
-  if (!referralCode) {
-    return (
-      <button
-        type="button"
-        className="j-animate j-invite-power"
-        onClick={onLoginRequested}
-        aria-label="Login for invite link"
-      >
-        <PowerIcon />
-        <span>login for invite link</span>
-      </button>
-    );
-  }
-
   return (
     <button
       type="button"
@@ -1557,94 +1398,106 @@ function InviteLinkButton({ referralCode, onLoginRequested }) {
   );
 }
 
-const DOMAIN_MESSAGE =
-  "hello.....can you hear me through the portal......is anyone there...........if you can, im leaving instructions on how to find me. when you arrive text or call (408) 409-4482 or +1 (408) 821-2952 to enter.";
-
-function DomainScreen({ onBack }) {
-  const [visible, setVisible] = useState(false);
-  const [displayed, setDisplayed] = useState("");
-  const [showCursor, setShowCursor] = useState(true);
-  const indexRef = useRef(0);
-  const timeoutRef = useRef(null);
-
-  useEffect(() => {
-    if (prefersReducedMotion()) {
-      setVisible(true);
-      return;
-    }
-
-    const t = setTimeout(() => setVisible(true), 80);
-    return () => clearTimeout(t);
-  }, []);
-
-  // Start typing after fade-in settles
-  useEffect(() => {
-    if (!visible) return;
-    if (prefersReducedMotion()) {
-      setDisplayed(DOMAIN_MESSAGE);
-      setShowCursor(false);
-      return;
-    }
-
-    function typeNext() {
-      if (indexRef.current >= DOMAIN_MESSAGE.length) {
-        // Done — blink cursor a few times then hide it
-        setTimeout(() => setShowCursor(false), 2800);
-        return;
-      }
-
-      const char = DOMAIN_MESSAGE[indexRef.current];
-      indexRef.current += 1;
-      setDisplayed(DOMAIN_MESSAGE.slice(0, indexRef.current));
-
-      // Variable delay: slower on dots/spaces for dramatic pauses, faster on regular chars
-      const prev = DOMAIN_MESSAGE[indexRef.current - 2];
-      let delay = 42 + Math.random() * 35; // base ~42-77ms
-      if (char === ".") delay = 320 + Math.random() * 180;
-      else if (char === " " && prev === ".")
-        delay = 600 + Math.random() * 400; // long pause after dot runs
-      else if (char === " ") delay = 60 + Math.random() * 35;
-      else if (char === ",") delay = 180 + Math.random() * 80;
-
-      timeoutRef.current = setTimeout(typeNext, delay);
-    }
-
-    const startDelay = setTimeout(typeNext, 900);
-    return () => {
-      clearTimeout(startDelay);
-      clearTimeout(timeoutRef.current);
-    };
-  }, [visible]);
-
-  return (
-    <div className={`domain-screen${visible ? " is-visible" : ""}`}>
-      <div className="domain-screen-glow" />
-      <div className="domain-screen-content">
-        <p className="domain-screen-text">
-          {displayed}
-          {showCursor && <span className="domain-cursor">|</span>}
-        </p>
-      </div>
-      <button className="domain-screen-back" onClick={onBack}>
-        ← back
-      </button>
-    </div>
-  );
-}
-
 function isEmailValid(value) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 }
 
-function Landing({
-  mode = "entry",
-  onHome,
-  onDomainScreen,
-  onBackHome,
-  imHereEnabled,
-  nextPortalDate,
-}) {
-  const isAuthMode = mode === "auth";
+// ── Slow warm ambient glow behind the entry screen — a generative
+// placeholder for a future real video loop. A soft circle breathing on
+// one shared ~5.5s cycle. Nothing sudden or "woo woo". ──
+const GLOW_CYCLE_MS = 5500;
+
+function HeartbeatGlow({ circleRef }) {
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const reduced = prefersReducedMotion();
+
+    // Sized off the window, not canvas.clientWidth/clientHeight — reading
+    // the canvas's own box can race layout (position: absolute; inset: 0
+    // hasn't necessarily resolved yet), and a buffer captured at the wrong
+    // aspect ratio gets stretched non-uniformly by the browser, turning a
+    // circular gradient into an egg. The canvas always fills the viewport,
+    // so window dimensions are correct with no timing dependency.
+    let width = 0;
+    let height = 0;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    function resize() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    // Falls back to viewport center/46% until the eclipse circle has
+    // actually laid out, then tracks its real position every frame so the
+    // glow can never drift out of alignment with it.
+    function getCenter() {
+      const rect = circleRef?.current?.getBoundingClientRect();
+      if (rect && rect.width > 0) {
+        return { cx: rect.left + rect.width / 2, cy: rect.top + rect.height / 2 };
+      }
+      return { cx: width / 2, cy: height * 0.46 };
+    }
+
+    function drawGlow(cx, cy, pulse) {
+      // Radius swings more than before (0.05 vs 0.035) and alpha swings a
+      // full 3x (0.08→0.24, not 0.11→0.22) — the previous range was too
+      // narrow to read as "breathing" once the rays were also adding their
+      // own brightness on top of it.
+      const baseR = Math.min(width, height) * (0.27 + pulse * 0.05);
+      const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, baseR);
+      const alpha = 0.08 + pulse * 0.16;
+      glow.addColorStop(0, `rgba(255, 150, 60, ${alpha})`);
+      glow.addColorStop(0.4, `rgba(230, 120, 45, ${alpha * 0.7})`);
+      glow.addColorStop(0.7, `rgba(180, 80, 25, ${alpha * 0.32})`);
+      glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, width, height);
+    }
+
+    let raf = null;
+    const startTime = performance.now();
+
+    function frame(now) {
+      const t = now - startTime;
+      // Full clear, not an accumulating trailing fade — the fade approach
+      // stacks hundreds of low-alpha fills over time, which quantizes into
+      // visible banding/graininess on an 8-bit canvas. A fresh gradient
+      // every frame is what actually renders smooth.
+      ctx.clearRect(0, 0, width, height);
+
+      const pulse = (1 + Math.sin((t / GLOW_CYCLE_MS) * Math.PI * 2 - Math.PI / 2)) / 2; // 0..1
+      const { cx, cy } = getCenter();
+      drawGlow(cx, cy, pulse);
+
+      raf = requestAnimationFrame(frame);
+    }
+
+    if (reduced) {
+      // One still frame: soft centered glow, no motion.
+      const { cx, cy } = getCenter();
+      drawGlow(cx, cy, 0.5);
+    } else {
+      raf = requestAnimationFrame(frame);
+    }
+
+    return () => {
+      window.removeEventListener("resize", resize);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [circleRef]);
+
+  return <canvas ref={canvasRef} className="heartbeat-glow" />;
+}
+
+function Landing({ onHome }) {
   const [bg] = useState(
     () =>
       LANDING_BACKGROUNDS[
@@ -1652,366 +1505,38 @@ function Landing({
       ],
   );
 
-  // step: 'enter' | 'arrival' → ('name' → 'contact' → 'referral') | ('returning' → 'returning-email'?)
-  const [step, setStep] = useState(() => (isAuthMode ? "arrival" : "enter"));
-  const [name, setName] = useState("");
-  const [contact, setContact] = useState("");
-  const [referrer, setReferrer] = useState("");
-  const [returningName, setReturningName] = useState("");
-  const [returningReferralCode, setReturningReferralCode] = useState(null);
-  // ref code from ?ref= URL param — skips the referral step if present
-  const [inboundRefCode, setInboundRefCode] = useState(null);
-  const [inboundRefName, setInboundRefName] = useState(null);
-
-  // Read ?ref= on mount and look up who owns it
-  useEffect(() => {
-    const code = new URLSearchParams(window.location.search).get("ref");
-    if (!code) return;
-    apiLookupRefCode(code)
-      .then(({ found, name: refName }) => {
-        if (found) {
-          setInboundRefCode(code);
-          setInboundRefName(refName);
-        }
-      })
-      .catch(() => {});
-  }, []);
-
-  const showSubmit =
-    step === "name"
-      ? name.trim().length > 0
-      : step === "contact"
-        ? isEmailValid(contact)
-        : step === "referral"
-          ? referrer.trim().length > 0
-          : step === "returning"
-            ? returningName.trim().length > 0
-            : step === "returning-email"
-              ? isEmailValid(contact)
-              : false;
-
   // ── Refs ──
   const skipIntroRef = useRef(null);
   const bgSlideRef = useRef(null);
   const splashRef = useRef(null);
   const welcomeRef = useRef(null);
-  const welcomeTextRef = useRef(null);
-  const whoTextRef = useRef(null);
   const diskRef = useRef(null);
   const ringRef = useRef(null);
-  const inputWrapRef = useRef(null);
-  const lineRef = useRef(null);
+  const circleRef = useRef(null);
   const innerWhiteRef = useRef(null);
   const domainTextRef = useRef(null);
   const initiatedTextRef = useRef(null);
   const flashOverlayRef = useRef(null);
-  const portalInfoRef = useRef(null);
 
-  // ── Fade the circle text to a new step ──
-  function fadeToStep(nextStep) {
-    const whoEl = whoTextRef.current;
-    if (whoEl) {
-      whoEl.style.transition = "opacity 0.35s ease, transform 0.35s ease";
-      whoEl.style.opacity = "0";
-      whoEl.style.transform = "translateY(-10px)";
-      setTimeout(() => {
-        setStep(nextStep);
-        if (whoEl) {
-          whoEl.style.transform = "translateY(10px)";
-          requestAnimationFrame(() =>
-            requestAnimationFrame(() => {
-              whoEl.style.opacity = "1";
-              whoEl.style.transform = "translateY(0)";
-            }),
-          );
-        }
-      }, 380);
-    } else {
-      setStep(nextStep);
-    }
-  }
-
-  // ── Submit: name step → go to contact ──
-  function handleNameSubmit() {
-    if (!name.trim()) return;
-    fadeToStep("contact");
-  }
-
-  // ── Submit: contact step → skip referral if we have an inbound ref code ──
-  function handleContactSubmit() {
-    if (!isEmailValid(contact)) return;
-    if (inboundRefCode) {
-      // Already know the referrer — submit directly
-      triggerPower();
-    } else {
-      fadeToStep("referral");
-    }
-  }
-
-  // ── Arrival choice: first arrival → name step ──
-  function handleFirstArrival() {
-    // Run skip now (pauses intro animations, nulls itself) so the parent
-    // onClick bubble doesn't re-run it and undo our fade-out below.
-    skipIntroRef.current?.();
-    const wtEl = welcomeTextRef.current;
-    if (wtEl) {
-      wtEl.style.transition = "opacity 0.4s ease, transform 0.4s ease";
-      wtEl.style.opacity = "0";
-      wtEl.style.transform = "translateY(-10px)";
-    }
-    setStep("name");
-    const wqEl = whoTextRef.current;
-    if (wqEl) {
-      wqEl.style.opacity = "0";
-      wqEl.style.transform = "translateY(12px)";
-      setTimeout(() => {
-        if (wqEl) {
-          wqEl.style.transition = "opacity 0.5s ease, transform 0.5s ease";
-          wqEl.style.opacity = "1";
-          wqEl.style.transform = "translateY(0)";
-        }
-      }, 350);
-    }
-    setTimeout(() => {
-      const lineEl = lineRef.current;
-      if (lineEl) {
-        lineEl.style.transform = "scaleX(0)";
-        const ln = { sx: 0 };
-        animate(ln, {
-          sx: 1,
-          duration: 800,
-          ease: "out(1.5)",
-          onRender: () => {
-            lineEl.style.transform = `scaleX(${ln.sx})`;
-          },
-        });
-      }
-    }, 100);
-  }
-
-  function handleEnterDomain() {
-    skipIntroRef.current?.();
-    handlePowerPress(null);
-  }
-
-  // ── Arrival choice: returning → check name in DB ──
-  function handleArrivalReturning() {
-    skipIntroRef.current?.();
-    const wtEl = welcomeTextRef.current;
-    if (wtEl) {
-      wtEl.style.transition = "opacity 0.4s ease, transform 0.4s ease";
-      wtEl.style.opacity = "0";
-      wtEl.style.transform = "translateY(-10px)";
-    }
-    setStep("returning");
-    const wqEl = whoTextRef.current;
-    if (wqEl) {
-      wqEl.style.opacity = "0";
-      wqEl.style.transform = "translateY(12px)";
-      setTimeout(() => {
-        if (wqEl) {
-          wqEl.style.transition = "opacity 0.5s ease, transform 0.5s ease";
-          wqEl.style.opacity = "1";
-          wqEl.style.transform = "translateY(0)";
-        }
-      }, 350);
-    }
-    setTimeout(() => {
-      const lineEl = lineRef.current;
-      if (lineEl) {
-        lineEl.style.transform = "scaleX(0)";
-        const ln = { sx: 0 };
-        animate(ln, {
-          sx: 1,
-          duration: 800,
-          ease: "out(1.5)",
-          onRender: () => {
-            lineEl.style.transform = `scaleX(${ln.sx})`;
-          },
-        });
-      }
-    }, 100);
-  }
-
-  const [isPressing, setIsPressing] = useState(false);
-  const [rejectionMode, setRejectionMode] = useState(false);
-
-  // ── Back: return to previous step ──
-  function handleBack() {
-    setRejectionMode(false);
-    if (step === "name" || step === "returning") {
-      // Restore "welcome" in the circle and go back to arrival buttons
-      const wqEl = whoTextRef.current;
-      if (wqEl) {
-        wqEl.style.transition = "opacity 0.35s ease, transform 0.35s ease";
-        wqEl.style.opacity = "0";
-        wqEl.style.transform = "translateY(-10px)";
-      }
-      const wtEl = welcomeTextRef.current;
-      setTimeout(() => {
-        setStep("arrival");
-        if (wtEl) {
-          wtEl.style.opacity = "0";
-          wtEl.style.transform = "translateY(10px)";
-          requestAnimationFrame(() =>
-            requestAnimationFrame(() => {
-              wtEl.style.transition = "opacity 0.5s ease, transform 0.5s ease";
-              wtEl.style.opacity = "1";
-              wtEl.style.transform = "translateY(0)";
-            }),
-          );
-        }
-      }, 350);
-    } else if (step === "contact") {
-      fadeToStep("name");
-    } else if (step === "referral") {
-      fadeToStep("contact");
-    } else if (step === "returning-email") {
-      setContact("");
-      fadeToStep("returning");
-    }
-  }
-
-  function handleRejection(type = "referral") {
-    const whoEl = whoTextRef.current;
-    if (!whoEl) return;
-    const fade = (out, cb) => {
-      whoEl.style.transition = "opacity 0.35s ease, transform 0.35s ease";
-      whoEl.style.opacity = "0";
-      whoEl.style.transform = `translateY(${out ? -10 : -10}px)`;
-      setTimeout(() => {
-        cb();
-        whoEl.style.transform = "translateY(10px)";
-        requestAnimationFrame(() =>
-          requestAnimationFrame(() => {
-            whoEl.style.opacity = "1";
-            whoEl.style.transform = "translateY(0)";
-          }),
-        );
-      }, 380);
-    };
-    fade(true, () => {
-      setRejectionMode(type);
-      setReferrer("");
-      setReturningName("");
-      setTimeout(() => {
-        fade(true, () => {
-          setRejectionMode(false);
-        });
-      }, 2800);
-    });
-  }
-
-  async function triggerPower() {
-    if (isPressing) return;
-    setIsPressing(true);
-    try {
-      let resolvedReferrer = referrer.trim();
-
-      // If we came in via ?ref= link, skip the name check and use the code directly
-      if (inboundRefCode) {
-        resolvedReferrer = inboundRefName || "";
-      } else {
-        const { found } = await apiCheckReferrer({ name: resolvedReferrer });
-        if (!found) {
-          setIsPressing(false);
-          handleRejection("referral");
-          return;
-        }
-      }
-
-      const { referralCode, status } = await apiJoinWaitlist({
-        name,
-        contact,
-        referredBy: resolvedReferrer || undefined,
-      });
-      setIsPressing(false);
-      handlePowerPress(referralCode, null, status === "joined");
-    } catch {
-      setIsPressing(false);
-      handleRejection("referral");
-    }
-  }
-
-  async function triggerReturning() {
-    if (isPressing) return;
-    setIsPressing(true);
-    try {
-      const { found, referralCode, hasEmail } = await apiCheckReferrer({
-        name: returningName.trim(),
-      });
-      if (!found) {
-        setIsPressing(false);
-        handleRejection("returning");
-        return;
-      }
-      if (!hasEmail) {
-        setIsPressing(false);
-        setReturningReferralCode(referralCode);
-        fadeToStep("returning-email");
-        return;
-      }
-      setIsPressing(false);
-      handlePowerPress(referralCode);
-    } catch {
-      setIsPressing(false);
-      handleRejection("returning");
-    }
-  }
-
-  async function triggerReturningWithEmail() {
-    if (isPressing) return;
-    setIsPressing(true);
-    try {
-      await apiUpdateContactEmail({
-        name: returningName.trim(),
-        email: contact.trim(),
-        referralCode: returningReferralCode,
-      });
-      setIsPressing(false);
-      handlePowerPress(returningReferralCode, null, true);
-    } catch {
-      setIsPressing(false);
-      handleRejection("returning");
-    }
-  }
-
-  function handleSubmit(e) {
-    e?.preventDefault();
-    if (step === "name") handleNameSubmit();
-    else if (step === "contact") handleContactSubmit();
-    else if (step === "referral" && referrer.trim().length > 0) triggerPower();
-    else if (step === "returning" && returningName.trim().length > 0)
-      triggerReturning();
-    else if (step === "returning-email" && isEmailValid(contact))
-      triggerReturningWithEmail();
-  }
-
-  // ── Power button: full shutdown sequence ──
-  function handlePowerPress(referralCode, onComplete = null, isNew = false) {
+  // ── Enter: the name strobes while "domain / initiated" rises, then white ──
+  function handlePowerPress() {
     if (prefersReducedMotion()) {
-      if (onComplete) onComplete();
-      else onHome(referralCode, isNew);
+      onHome();
       return;
     }
 
-    // 1 — fade out everything except the circle
+    // 1 — everything but the portal and the name fades away
     const fadeEls = [
       bgSlideRef.current,
-      splashRef.current,
       diskRef.current,
       ringRef.current,
-      inputWrapRef.current,
-      welcomeTextRef.current,
-      whoTextRef.current,
-      portalInfoRef.current,
     ].filter(Boolean);
 
     fadeEls.forEach((el) => {
       const s = { o: parseFloat(el.style.opacity || "1") };
       animate(s, {
         o: 0,
-        duration: 900,
+        duration: 700,
         ease: "out(2)",
         onRender: () => {
           el.style.opacity = s.o;
@@ -2019,51 +1544,57 @@ function Landing({
       });
     });
 
-    // 2 — white blooms inside the circle
+    // 2 — the name strobes out inside the portal
+    const words = [...document.querySelectorAll(".splash-word")];
+    words.forEach((word) => {
+      word.classList.add("no-grid");
+      word.style.filter = "none";
+      word.style.transition = "none"; // a skip leaves a fade on; the strobe must cut
+    });
+    const born = performance.now();
+    const tick = setInterval(() => {
+      words.forEach((word) => {
+        word.style.opacity = Math.random() > 0.5 ? "1" : "0";
+      });
+      if (performance.now() - born >= 900) {
+        clearInterval(tick);
+        words.forEach((word) => {
+          word.style.opacity = "0";
+        });
+      }
+    }, 20);
+
+    // 3 — "domain" then "initiated" rise under the portal during the strobe
+    [
+      [domainTextRef.current, 150],
+      [initiatedTextRef.current, 550],
+    ].forEach(([el, delay]) => {
+      if (!el) return;
+      const s = { o: 0, ty: 14 };
+      animate(s, {
+        o: 1,
+        ty: 0,
+        duration: 700,
+        delay,
+        ease: "out(2)",
+        onRender: () => {
+          el.style.opacity = s.o;
+          el.style.transform = `translateY(${s.ty}px)`;
+        },
+      });
+    });
+
+    // 4 — white blooms inside the portal
     const inner = innerWhiteRef.current;
     if (inner) {
       const s = { o: 0 };
       animate(s, {
         o: 1,
-        duration: 1600,
-        delay: 800,
+        duration: 1400,
+        delay: 1000,
         ease: "out(3)",
         onRender: () => {
           inner.style.opacity = s.o;
-        },
-      });
-    }
-
-    // 3 — "domain" floats in below circle (~2s after white is full)
-    const domEl = domainTextRef.current;
-    if (domEl) {
-      const s = { o: 0, ty: 14 };
-      animate(s, {
-        o: 1,
-        ty: 0,
-        duration: 700,
-        delay: 2600,
-        ease: "out(2)",
-        onRender: () => {
-          domEl.style.opacity = s.o;
-          domEl.style.transform = `translateY(${s.ty}px)`;
-        },
-      });
-    }
-
-    // 4 — "initiated" floats in just after
-    const initEl = initiatedTextRef.current;
-    if (initEl) {
-      const s = { o: 0, ty: 14 };
-      animate(s, {
-        o: 1,
-        ty: 0,
-        duration: 700,
-        delay: 3200,
-        ease: "out(2)",
-        onRender: () => {
-          initEl.style.opacity = s.o;
-          initEl.style.transform = `translateY(${s.ty}px)`;
         },
       });
     }
@@ -2075,7 +1606,7 @@ function Landing({
       animate(s, {
         o: 1,
         duration: 500,
-        delay: 4200,
+        delay: 2400,
         ease: "in(2)",
         onRender: () => {
           flashEl.style.opacity = s.o;
@@ -2083,375 +1614,124 @@ function Landing({
       });
     }
 
-    // 6 — navigate after holding white for 0.5s
-    setTimeout(() => (onComplete ? onComplete() : onHome(referralCode, isNew)), 5200);
+    // 6 — the first page, after holding white for a beat
+    setTimeout(onHome, 3300);
   }
 
-  // ── Dock the splash logo in its post-intro top position instead of hiding it ──
-  function dockSplashLogo() {
-    const splashEl = splashRef.current;
-    if (!splashEl) return;
-    splashEl.style.transform = "";
-    const LOGO_SCALE = 0.2;
-    const sat =
-      parseFloat(
-        getComputedStyle(document.documentElement).getPropertyValue("--sat"),
-      ) || 0;
-    const LOGO_TOP_PX = 4 + sat;
-    const rect = splashEl.getBoundingClientRect();
-    const targetTY =
-      LOGO_TOP_PX +
-      (rect.height * LOGO_SCALE) / 2 -
-      (rect.top + rect.height / 2);
-    splashEl.style.opacity = "1";
-    splashEl.style.transform = `translateY(${targetTY}px) scale(${LOGO_SCALE})`;
-    document.querySelectorAll(".splash-word").forEach((w) => {
-      w.style.opacity = "1";
-      w.style.filter = "none";
-      w.classList.add("no-grid");
-    });
-  }
-
-  // ── Intro animation ──
+  // ── Intro: portal → the name inside it → activation, no button ──
   useEffect(() => {
+    const words = [...document.querySelectorAll(".splash-word")];
+    const slide = bgSlideRef.current;
+    const welcomeWrap = welcomeRef.current;
+    const animations = [];
+    const timers = [];
+    let activated = false;
+
+    const activate = () => {
+      if (activated) return;
+      activated = true;
+      skipIntroRef.current = null;
+      handlePowerPress();
+    };
+
     if (DEV_SKIP_INTRO || prefersReducedMotion()) {
-      if (bgSlideRef.current) bgSlideRef.current.style.opacity = "1";
-      dockSplashLogo();
-      if (welcomeRef.current) welcomeRef.current.style.opacity = "1";
-      if (portalInfoRef.current) portalInfoRef.current.style.opacity = "1";
-      if (whoTextRef.current) {
-        whoTextRef.current.style.opacity = "1";
-        whoTextRef.current.style.transform = "translateY(0)";
-      }
-      if (inputWrapRef.current) inputWrapRef.current.style.opacity = "1";
-      if (lineRef.current) lineRef.current.style.transform = "scaleX(1)";
+      onHome();
       return;
     }
 
-    const words = [...document.querySelectorAll(".splash-word")];
-    const animations = [];
-    let flickerStart = null;
-    let flickerTick = null;
-    let logoTimeout = null;
-
-    if (bgSlideRef.current) bgSlideRef.current.style.opacity = "0";
-    if (welcomeRef.current) welcomeRef.current.style.opacity = "0";
-
+    if (slide) slide.style.opacity = "0";
+    if (welcomeWrap) welcomeWrap.style.opacity = "0";
     words.forEach((word) => {
       word.style.opacity = "0";
       word.style.filter = "blur(6px)";
-      word.style.transform = "translateY(0px)";
     });
 
-    // Phase 1: Entrance
+    // 1 — the photo and the portal arrive together
+    if (slide) {
+      const sp = { o: 0 };
+      animations.push(
+        animate(sp, {
+          o: 1,
+          duration: 3000,
+          ease: "out(2)",
+          onRender: () => {
+            slide.style.opacity = sp.o;
+          },
+        }),
+      );
+    }
+    if (welcomeWrap) {
+      const ww = { o: 0 };
+      animations.push(
+        animate(ww, {
+          o: 1,
+          duration: 1400,
+          delay: 200,
+          ease: "out(2)",
+          onRender: () => {
+            welcomeWrap.style.opacity = ww.o;
+          },
+        }),
+      );
+    }
+
+    // 2 — LUCID / SOUND / DOMAIN build in, inside the portal
+    const NAME_START = 1500;
+    const STAGGER = 550;
+    const BUILD = 2000;
     words.forEach((word, i) => {
       const s = { opacity: 0, blur: 6 };
       animations.push(
         animate(s, {
           opacity: 1,
           blur: 0,
-          duration: 2600,
-          delay: i * 750,
+          duration: BUILD,
+          delay: NAME_START + i * STAGGER,
           ease: "out(2)",
           onRender: () => {
             word.style.opacity = s.opacity;
-            word.style.filter = `blur(${s.blur}px)`;
+            // Any filter, even blur(0px), clips the glow to the word's box.
+            word.style.filter = s.blur > 0.05 ? `blur(${s.blur}px)` : "none";
           },
         }),
       );
     });
 
-    // Phase 2: Strobe
-    flickerStart = setTimeout(() => {
-      words.forEach((word) => word.classList.add("no-grid"));
-      const born = performance.now();
-      flickerTick = setInterval(() => {
-        words.forEach((word) => {
-          word.style.opacity = Math.random() > 0.5 ? "1" : "0";
-        });
-        if (performance.now() - born >= 550) {
-          clearInterval(flickerTick);
-          flickerTick = null;
-          words.forEach((word) => {
-            word.style.opacity = "0";
-          });
-        }
-      }, 20);
-    }, 6100);
+    // 3 — hold the name a beat, then the domain activates on its own
+    timers.push(
+      setTimeout(activate, NAME_START + 2 * STAGGER + BUILD + 1000),
+    );
 
-    // Phase 3: Smoke
-    const smokeDefs = [
-      {
-        fadeDelay: 6800,
-        loopDelay: 7200,
-        dur: 4400,
-        minO: 0.1,
-        maxO: 0.62,
-        minB: 1.5,
-        maxB: 5.5,
-        ty: -5,
-      },
-      {
-        fadeDelay: 7000,
-        loopDelay: 7400,
-        dur: 5900,
-        minO: 0.08,
-        maxO: 0.58,
-        minB: 2.0,
-        maxB: 6.5,
-        ty: -8,
-      },
-      {
-        fadeDelay: 6900,
-        loopDelay: 7300,
-        dur: 3800,
-        minO: 0.12,
-        maxO: 0.65,
-        minB: 1.0,
-        maxB: 4.5,
-        ty: -4,
-      },
-    ];
-    words.forEach((word, i) => {
-      const { fadeDelay, loopDelay, dur, minO, maxO, minB, maxB, ty } =
-        smokeDefs[i];
-      const entry = { opacity: 0, blur: maxB };
-      animations.push(
-        animate(entry, {
-          opacity: minO,
-          blur: maxB * 0.8,
-          duration: 400,
-          delay: fadeDelay,
-          ease: "out(2)",
-          onRender: () => {
-            word.style.opacity = entry.opacity;
-            word.style.filter = `blur(${entry.blur}px)`;
-          },
-        }),
-      );
-      const s = { opacity: minO, blur: maxB * 0.8, ty: 0 };
-      animations.push(
-        animate(s, {
-          opacity: maxO,
-          blur: minB,
-          ty,
-          duration: dur,
-          delay: loopDelay,
-          loop: true,
-          alternate: true,
-          ease: "inOut(4)",
-          onRender: () => {
-            word.style.opacity = s.opacity;
-            word.style.filter = `blur(${s.blur}px)`;
-            word.style.transform = `translateY(${s.ty}px)`;
-          },
-        }),
-      );
-    });
-
-    // Photo reveal
-    const slide = bgSlideRef.current;
-    if (slide) {
-      const sp = { opacity: 0 };
-      animations.push(
-        animate(sp, {
-          opacity: 1,
-          duration: 4000,
-          delay: 6800,
-          ease: "out(2)",
-          onRender: () => {
-            slide.style.opacity = sp.opacity;
-          },
-        }),
-      );
-    }
-
-    // Logo to top
-    logoTimeout = setTimeout(() => {
-      const splashEl = splashRef.current;
-      if (!splashEl) return;
-      const LOGO_SCALE = 0.2;
-      const sat =
-        parseFloat(
-          getComputedStyle(document.documentElement).getPropertyValue("--sat"),
-        ) || 0;
-      const LOGO_TOP_PX = 4 + sat;
-      const rect = splashEl.getBoundingClientRect();
-      const targetTY =
-        LOGO_TOP_PX +
-        (rect.height * LOGO_SCALE) / 2 -
-        (rect.top + rect.height / 2);
-      const sl = { scale: 1, ty: 0 };
-      animations.push(
-        animate(sl, {
-          scale: LOGO_SCALE,
-          ty: targetTY,
-          duration: 1400,
-          ease: "inOut(3)",
-          onRender: () => {
-            splashEl.style.transform = `translateY(${sl.ty}px) scale(${sl.scale})`;
-          },
-        }),
-      );
-    }, 9000);
-
-    // Welcome circle
-    const welcomeWrap = welcomeRef.current;
-    if (welcomeWrap) {
-      const ww = { opacity: 0 };
-      animations.push(
-        animate(ww, {
-          opacity: 1,
-          duration: 1000,
-          delay: 10600,
-          ease: "out(2)",
-          onRender: () => {
-            welcomeWrap.style.opacity = ww.opacity;
-          },
-        }),
-      );
-
-      const wtEl = welcomeTextRef.current;
-      if (wtEl) {
-        const wt = { opacity: 0, ty: 12 };
-        animations.push(
-          animate(wt, {
-            opacity: 1,
-            ty: 0,
-            duration: 900,
-            delay: 11000,
-            ease: "out(2)",
-            onRender: () => {
-              wtEl.style.opacity = wt.opacity;
-              wtEl.style.transform = `translateY(${wt.ty}px)`;
-            },
-          }),
-        );
-      }
-
-      const inputWrapEl = inputWrapRef.current;
-      if (inputWrapEl) {
-        const iw = { opacity: 0 };
-        animations.push(
-          animate(iw, {
-            opacity: 1,
-            duration: 700,
-            delay: 14200,
-            ease: "out(2)",
-            onRender: () => {
-              inputWrapEl.style.opacity = iw.opacity;
-            },
-          }),
-        );
-      }
-
-      const lineEl = lineRef.current;
-      if (lineEl) {
-        const ln = { sx: 0 };
-        animations.push(
-          animate(ln, {
-            sx: 1,
-            duration: 1600,
-            delay: 14200,
-            ease: "out(1.5)",
-            onRender: () => {
-              lineEl.style.transform = `scaleX(${ln.sx})`;
-            },
-          }),
-        );
-      }
-    }
-
+    // A tap skips ahead to the activation
     skipIntroRef.current = () => {
-      skipIntroRef.current = null;
       animations.forEach((a) => {
         try {
           a.pause();
         } catch (_) {}
       });
-      clearTimeout(flickerStart);
-      clearTimeout(logoTimeout);
-      if (flickerTick) {
-        clearInterval(flickerTick);
-        flickerTick = null;
-      }
+      timers.forEach(clearTimeout);
+      if (slide) slide.style.opacity = "1";
+      if (welcomeWrap) welcomeWrap.style.opacity = "1";
       words.forEach((w) => {
-        w.style.transition = "opacity 0.25s ease, filter 0.25s ease";
+        w.style.opacity = "1";
+        w.style.filter = "none";
       });
-      if (splashRef.current) {
-        splashRef.current.style.transition = "opacity 0.25s ease, transform 0.35s ease";
-      }
-      dockSplashLogo();
-      if (slide) {
-        slide.style.transition = "opacity 0.3s ease";
-        slide.style.opacity = "1";
-      }
-      if (welcomeRef.current) {
-        welcomeRef.current.style.transition = "opacity 0.35s ease 0.1s";
-        welcomeRef.current.style.opacity = "1";
-      }
-      if (welcomeTextRef.current) {
-        welcomeTextRef.current.style.transition =
-          "opacity 0.35s ease 0.15s, transform 0.35s ease 0.15s";
-        welcomeTextRef.current.style.opacity = "1";
-        welcomeTextRef.current.style.transform = "translateY(0)";
-      }
-      if (inputWrapRef.current) {
-        inputWrapRef.current.style.transition = "opacity 0.35s ease 0.2s";
-        inputWrapRef.current.style.opacity = "1";
-      }
-      if (lineRef.current) {
-        lineRef.current.style.transition = "transform 0.35s ease 0.2s";
-        lineRef.current.style.transform = "scaleX(1)";
-      }
+      activate();
     };
 
     return () => {
       skipIntroRef.current = null;
-      clearTimeout(flickerStart);
-      clearTimeout(logoTimeout);
-      if (flickerTick) clearInterval(flickerTick);
-      words.forEach((word) => {
-        word.style.opacity = "0";
-        word.style.filter = "blur(6px)";
-        word.style.transform = "translateY(0px)";
-        word.classList.remove("no-grid");
-      });
-      if (splashRef.current) splashRef.current.style.transform = "";
-      if (welcomeRef.current) welcomeRef.current.style.opacity = "0";
-      if (welcomeTextRef.current) {
-        welcomeTextRef.current.style.opacity = "0";
-        welcomeTextRef.current.style.transform = "";
-      }
-      if (whoTextRef.current) {
-        whoTextRef.current.style.opacity = "0";
-        whoTextRef.current.style.transform = "";
-      }
-      if (inputWrapRef.current) inputWrapRef.current.style.opacity = "0";
-      if (lineRef.current) lineRef.current.style.transform = "scaleX(0)";
-      if (slide) slide.style.opacity = "0";
+      timers.forEach(clearTimeout);
       animations.forEach((a) => a.revert());
     };
   }, []);
 
   return (
     <div
-      className={`landing landing--${mode}${imHereEnabled ? " landing--has-here" : ""}`}
+      className="landing landing--entry"
       onClick={() => skipIntroRef.current?.()}
       onTouchStart={() => skipIntroRef.current?.()}
     >
-      {isAuthMode && onBackHome && (
-        <button
-          type="button"
-          className="landing-back-home"
-          onClick={(e) => {
-            e.stopPropagation();
-            onBackHome();
-          }}
-        >
-          ← back
-        </button>
-      )}
       <div
         ref={bgSlideRef}
         className="bg-slide"
@@ -2462,66 +1742,24 @@ function Landing({
         }}
       />
       <div className="bg-veil" />
-
-      <div
-        ref={splashRef}
-        className="splash"
-        onClick={() => skipIntroRef.current?.()}
-      >
-        <span className="splash-word" data-word="LUCID">
-          LUCID
-        </span>
-        <span className="splash-word" data-word="SOUND">
-          SOUND
-        </span>
-        <span className="splash-word" data-word="DOMAIN">
-          DOMAIN
-        </span>
-      </div>
+      <HeartbeatGlow circleRef={circleRef} />
 
       <div ref={welcomeRef} className="welcome-wrap">
-        <div ref={portalInfoRef} className="landing-portal-info">
-          <p className="landing-portal-title">( Regulation )</p>
-          <p className="landing-portal-essence">{DOMAIN_CORE_LINE}</p>
-          <p className="landing-portal-label">next portal opening on</p>
-          <p className="landing-portal-date">
-            {nextPortalDate
-              ? fmtPortalDate(nextPortalDate)
-              : PORTAL_DATE_PENDING_COPY}
-          </p>
-          <p className="home-timing">
-            {PORTAL_START_LABEL} – {PORTAL_END_LABEL}. Please arrive before{" "}
-            {PORTAL_FINAL_ARRIVAL_LABEL}.
-            <br />
-            To protect the listening experience,
-            <br />
-            there is no entry from 8:00–9:00 PM.
-          </p>
-        </div>
         <div ref={diskRef} className="accretion-disk" />
         <div ref={ringRef} className="welcome-ring" />
-        <div className="welcome-circle">
+        <div ref={circleRef} className="welcome-circle">
           <div ref={innerWhiteRef} className="circle-inner-white" />
-          <span ref={welcomeTextRef} className="circle-text">
-            welcome
-          </span>
-          <span ref={whoTextRef} className="circle-text">
-            {rejectionMode === "returning" ? (
-              "you're in the right place. we're just having trouble finding you"
-            ) : rejectionMode ? (
-              "this is the right place. that's not the right person"
-            ) : step === "name" || step === "returning" ? (
-              "who are you?"
-            ) : step === "contact" || step === "returning-email" ? (
-              "how do we reach you?"
-            ) : step === "referral" ? (
-              <>
-                who brought you to
-                <br />
-                the domain?
-              </>
-            ) : null}
-          </span>
+          <div ref={splashRef} className="splash splash--in-portal">
+            <span className="splash-word" data-word="LUCID">
+              LUCID
+            </span>
+            <span className="splash-word" data-word="SOUND">
+              SOUND
+            </span>
+            <span className="splash-word" data-word="DOMAIN">
+              DOMAIN
+            </span>
+          </div>
         </div>
 
         <div className="domain-initiated-wrap">
@@ -2532,131 +1770,6 @@ function Landing({
             initiated
           </span>
         </div>
-
-        <form
-          ref={inputWrapRef}
-          className="waitlist-input-wrap"
-          onSubmit={handleSubmit}
-          autoComplete="off"
-        >
-          {step === "enter" ? (
-            <div className="arrival-choice arrival-choice--single">
-              <button
-                type="button"
-                className="arrival-btn arrival-btn--enter"
-                onClick={handleEnterDomain}
-              >
-                enter the domain
-              </button>
-            </div>
-          ) : step === "arrival" ? (
-            <div
-              className={`arrival-choice${imHereEnabled ? " arrival-choice--has-here" : ""}`}
-            >
-              <button
-                type="button"
-                className="arrival-btn"
-                onClick={handleFirstArrival}
-              >
-                i'm new
-              </button>
-              <button
-                type="button"
-                className="arrival-btn"
-                onClick={handleArrivalReturning}
-              >
-                returning
-              </button>
-              {imHereEnabled && (
-                <button
-                  type="button"
-                  className="arrival-btn arrival-btn--here"
-                  onClick={() => {
-                    skipIntroRef.current?.();
-                    handlePowerPress(null, onDomainScreen);
-                  }}
-                >
-                  i'm here
-                </button>
-              )}
-            </div>
-          ) : (
-            <>
-              <input
-                className="waitlist-input"
-                type={
-                  step === "contact" || step === "returning-email"
-                    ? "email"
-                    : "text"
-                }
-                autoComplete={
-                  step === "contact" || step === "returning-email"
-                    ? "email"
-                    : "off"
-                }
-                placeholder={
-                  step === "name" || step === "returning"
-                    ? "your name"
-                    : step === "contact" || step === "returning-email"
-                      ? "email address"
-                      : "name..."
-                }
-                value={
-                  step === "name"
-                    ? name
-                    : step === "contact" || step === "returning-email"
-                      ? contact
-                      : step === "returning"
-                        ? returningName
-                        : referrer
-                }
-                onChange={(e) =>
-                  step === "name"
-                    ? setName(e.target.value)
-                    : step === "contact" || step === "returning-email"
-                      ? setContact(e.target.value)
-                      : step === "returning"
-                        ? setReturningName(e.target.value)
-                        : setReferrer(e.target.value)
-                }
-              />
-              <div ref={lineRef} className="welcome-line" />
-              <button type="button" className="back-btn" onClick={handleBack}>
-                ← back
-              </button>
-              <button
-                type="submit"
-                onClick={
-                  step === "referral"
-                    ? (e) => {
-                        e.preventDefault();
-                        triggerPower();
-                      }
-                    : step === "returning"
-                      ? (e) => {
-                          e.preventDefault();
-                          triggerReturning();
-                        }
-                      : step === "returning-email"
-                        ? (e) => {
-                            e.preventDefault();
-                            triggerReturningWithEmail();
-                          }
-                        : undefined
-                }
-                className={`submit-btn${showSubmit ? " visible" : ""}${step === "referral" || step === "returning" || step === "returning-email" ? " submit-btn--power" : ""}${isPressing ? " is-pressing" : ""}`}
-              >
-                {step === "referral" ||
-                step === "returning" ||
-                step === "returning-email" ? (
-                  <PowerIcon />
-                ) : (
-                  "enter"
-                )}
-              </button>
-            </>
-          )}
-        </form>
       </div>
       <div ref={flashOverlayRef} className="flash-overlay" />
     </div>

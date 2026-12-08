@@ -6,39 +6,19 @@ const {
   createParticipant,
   findParticipant,
   findParticipantByEmail,
-  findParticipantByName,
   findParticipantByReferralCode,
-  updateParticipantEmail,
 } = require("../store");
+const { welcomeEmail } = require("../lib/welcomeEmail");
 
 const resend = process.env.RESEND_API_KEY
   ? new Resend(process.env.RESEND_API_KEY)
   : null;
 const FROM_EMAIL = process.env.FROM_EMAIL || "portal@lucidsounddomain.com";
-const FROM_NAME = process.env.FROM_NAME || "lucid sound domain";
-const SITE_URL = process.env.SITE_URL || "https://lucidsounddomain.com";
+const FROM_NAME = process.env.FROM_NAME || "mani trytab";
 
-async function sendWelcomeEmail(email, referralCode) {
+async function sendWelcomeEmail(email, { name, referredBy } = {}) {
   if (!resend) return;
-  const confirmUrl = `${SITE_URL}/api/waitlist/confirm/${referralCode}`;
-  const text = [
-    "welcome to the lucid sound domain",
-    "",
-    "i'm so glad you found your way here",
-    "",
-    "this is where you'll receive invitations to upcoming portals, entry details, and occasional letters from within the domain. if this landed in promotions, moving it to your inbox helps make sure you don't miss what's next.",
-    "",
-    `confirm and step through: ${confirmUrl}`,
-    "",
-    "until then, take care.",
-    "",
-    "see you inside.",
-    "",
-    '---',
-    'To opt out, reply with "stop".',
-  ].join("\n");
-
-  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body style="font-family:Georgia,serif;font-size:16px;line-height:1.6;color:#1a1a1a;padding:24px 16px"><div style="max-width:560px"><p>welcome to the lucid sound domain</p><p>i'm so glad you found your way here</p><p>this is where you'll receive invitations to upcoming portals, entry details, and occasional letters from within the domain. if this landed in promotions, moving it to your inbox helps make sure you don't miss what's next.</p><p style="margin:28px 0"><a href="${confirmUrl}" style="display:inline-block;background:#8FEF4A;color:#0d0d0d;text-decoration:none;font-family:Georgia,serif;font-size:15px;padding:12px 24px;border-radius:8px">Confirm and Step Through</a></p><p>until then, take care.</p><p>see you inside.</p><p style="margin-top:32px;font-size:12px;color:#aaa;border-top:1px solid #eee;padding-top:12px">To opt out, reply with "stop".</p></div></body></html>`;
+  const { subject, text, html } = welcomeEmail({ name, referredBy });
 
   // resend.emails.send() returns { data, error } rather than throwing on
   // API-level failures — must check error explicitly or failures go silent.
@@ -46,9 +26,10 @@ async function sendWelcomeEmail(email, referralCode) {
     from: `${FROM_NAME} <${FROM_EMAIL}>`,
     to: email,
     reply_to: FROM_EMAIL,
-    subject: "oh hey you",
+    subject,
     text,
     html,
+    headers: { "List-Unsubscribe": `<mailto:${FROM_EMAIL}?subject=stop>` },
   });
   if (error) {
     throw new Error(`Resend error: ${error.name || "unknown"} — ${error.message || JSON.stringify(error)}`);
@@ -69,12 +50,6 @@ const joinSchema = z.object({
   name: z.string().min(1),
   contact: z.string().email(),
   referredBy: z.string().optional(),
-});
-
-const updateEmailSchema = z.object({
-  name: z.string().min(1),
-  email: z.string().email(),
-  referralCode: z.string().min(1),
 });
 
 function waitlistRouter() {
@@ -107,7 +82,7 @@ function waitlistRouter() {
 
       // Awaited (not fire-and-forget) — on serverless, the function can be frozen
       // the instant res.json() returns, cutting off any still-pending network calls.
-      await sendWelcomeEmail(email, participant.referral_code).catch((err) =>
+      await sendWelcomeEmail(email, { name, referredBy }).catch((err) =>
         console.error("[waitlist/welcome-email]", err)
       );
 
@@ -118,60 +93,7 @@ function waitlistRouter() {
     }
   });
 
-  // Check if a referrer name exists — also returns their referral code and whether they have email
-  router.post("/check-referrer", async (req, res) => {
-    const { name } = req.body || {};
-    if (!name || typeof name !== "string") {
-      return res.status(400).json({ error: "Name required." });
-    }
-
-    try {
-      const entry = await findParticipantByName(name);
-      return res.json({
-        found: !!entry,
-        referralCode: entry?.referral_code ?? null,
-        hasEmail: !!(entry?.email),
-      });
-    } catch (err) {
-      console.error("[waitlist/check-referrer]", err);
-      return res.status(500).json({ error: "Something went wrong." });
-    }
-  });
-
-  // Update email for a returning participant who didn't have one
-  router.post("/update-email", async (req, res) => {
-    const parsed = updateEmailSchema.safeParse(req.body);
-    if (!parsed.success) {
-      return res.status(400).json({ error: "Please enter a valid email address." });
-    }
-
-    const { name, email, referralCode } = parsed.data;
-
-    try {
-      // Check email isn't already taken by someone else
-      const byEmail = await findParticipantByEmail(email);
-      if (byEmail) {
-        const isSamePerson = byEmail.name.toLowerCase().trim() === name.toLowerCase().trim();
-        if (!isSamePerson) {
-          return res.status(409).json({ error: "That email is already registered." });
-        }
-        return res.json({ status: "ok" });
-      }
-
-      await updateParticipantEmail({ referralCode, email });
-
-      await sendWelcomeEmail(email, referralCode).catch((err) =>
-        console.error("[waitlist/update-email/welcome-email]", err)
-      );
-
-      return res.json({ status: "ok" });
-    } catch (err) {
-      console.error("[waitlist/update-email]", err);
-      return res.status(500).json({ error: "Something went wrong." });
-    }
-  });
-
-  // Confirmation link from the welcome email — marks the email as engaged
+  // Confirmation link from older welcome emails — kept so those links still work
   router.get("/confirm/:code", async (req, res) => {
     res.setHeader("Content-Type", "text/html");
     try {

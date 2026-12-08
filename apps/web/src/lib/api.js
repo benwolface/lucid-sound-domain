@@ -50,46 +50,14 @@ export function apiJoinWaitlist({ name, contact, referredBy }) {
   });
 }
 
-export function apiCheckReferrer({ name }) {
-  return apiRequest("/waitlist/check-referrer", {
-    method: "POST",
-    body: JSON.stringify({ name })
-  });
-}
-
 export function apiLookupRefCode(code) {
   return apiRequest(`/waitlist/referral/${encodeURIComponent(code)}`);
-}
-
-export function apiUpdateContactEmail({ name, email, referralCode }) {
-  return apiRequest("/waitlist/update-email", {
-    method: "POST",
-    body: JSON.stringify({ name, email, referralCode })
-  });
 }
 
 export function apiGetSettings() {
   return apiRequest("/settings");
 }
 
-export function apiGetPrivateSettings(referralCode) {
-  return apiRequest(
-    `/settings/private?ref=${encodeURIComponent(referralCode)}`
-  );
-}
-
 export function apiGetArchive() {
   return apiRequest("/archive");
-}
-
-export function apiRsvpStatus(referralCode) {
-  const q = referralCode ? `?ref=${encodeURIComponent(referralCode)}` : "";
-  return apiRequest(`/rsvp/status${q}`);
-}
-
-export function apiRsvpRespond({ referralCode, response }) {
-  return apiRequest("/rsvp", {
-    method: "POST",
-    body: JSON.stringify({ referralCode, response })
-  });
 }
