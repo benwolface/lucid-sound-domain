@@ -214,6 +214,7 @@ function Home({
     () => HOME_BACKGROUNDS[Math.floor(Math.random() * HOME_BACKGROUNDS.length)],
   );
   const [active, setActive] = useState("home");
+  const [page, setPage] = useState("home");
   const [logoVisible, setLogoVisible] = useState(true);
   const [heroHintVisible, setHeroHintVisible] = useState(true);
   const [bgReady, setBgReady] = useState(false);
@@ -318,13 +319,30 @@ function Home({
     return () => ob.disconnect();
   }, []);
 
-  const scrollToJourney = () =>
-    pageRef.current
-      ?.querySelector("#j-domain")
-      ?.scrollIntoView(scrollMotionOptions());
+  // Paged layout: one heading at a time, picked from the tabs up top.
+  const goToPage = (id) => {
+    setPage(id);
+    setActive(id);
+    activeRef.current = id;
+    if (pageRef.current) pageRef.current.scrollTop = 0;
+  };
+
+  // Reveal the page that just became current (the scroll observer can't
+  // see sections that were display:none when it attached).
+  useEffect(() => {
+    const target = pageRef.current?.querySelector(`[data-section="${page}"]`);
+    if (!target || target.classList.contains("is-visible")) return;
+    const kids = Array.from(target.querySelectorAll(".j-animate"));
+    kids.forEach((child, i) => {
+      child.style.transitionDelay = prefersReducedMotion() ? "0ms" : `${i * 90}ms`;
+    });
+    requestAnimationFrame(() => target.classList.add("is-visible"));
+  }, [page]);
+
+  const scrollToJourney = () => goToPage("domain");
 
   return (
-    <div ref={pageRef} className="home-page">
+    <div ref={pageRef} className="home-page is-paged" data-page={page}>
       {/* Background fixed behind all scroll content */}
       <div
         className={`home-bg${bgReady ? " is-entered" : ""}`}
@@ -342,6 +360,8 @@ function Home({
         <span className="home-logo-word">SOUND</span>
         <span className="home-logo-word">DOMAIN</span>
       </div>
+
+      <PageTabs page={page} onSelect={goToPage} navReady={navReady} />
 
       {/* ── First viewport ── */}
       <div
@@ -827,6 +847,31 @@ function ZoomableImage({ src, alt, href }) {
         </div>
       )}
     </>
+  );
+}
+
+// ── Perforated ticket tabs: one per heading, pinned up top ──
+function PageTabs({ page, onSelect, navReady }) {
+  return (
+    <nav
+      className={`page-tabs${navReady ? " is-entered" : ""}`}
+      aria-label="Sections"
+    >
+      <div className="page-tabs-row">
+        {JOURNEY_SECTIONS.map((s, i) => (
+          <button
+            key={s.id}
+            type="button"
+            className={`page-tab${s.id === page ? " is-active" : ""}`}
+            aria-current={s.id === page ? "page" : undefined}
+            onClick={() => onSelect(s.id)}
+          >
+            <span className="page-tab-num">{String(i + 1).padStart(2, "0")}</span>
+            <span className="page-tab-label">{s.label}</span>
+          </button>
+        ))}
+      </div>
+    </nav>
   );
 }
 
