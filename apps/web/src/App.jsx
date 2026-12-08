@@ -1819,7 +1819,10 @@ function Landing({ onHome }) {
           ease: "out(2)",
           onRender: () => {
             word.style.opacity = s.opacity;
-            word.style.filter = `blur(${s.blur}px)`;
+            // Any filter, even blur(0px), clips the wide text-shadow glow
+            // to the word's box, which shows as a rectangle while it
+            // strobes. Drop the filter once the blur is gone.
+            word.style.filter = s.blur > 0.05 ? `blur(${s.blur}px)` : "none";
           },
         }),
       );
@@ -1827,7 +1830,10 @@ function Landing({ onHome }) {
 
     // Phase 2: Strobe
     flickerStart = setTimeout(() => {
-      words.forEach((word) => word.classList.add("no-grid"));
+      words.forEach((word) => {
+        word.classList.add("no-grid");
+        word.style.filter = "none";
+      });
       const born = performance.now();
       flickerTick = setInterval(() => {
         words.forEach((word) => {
@@ -1889,7 +1895,7 @@ function Landing({ onHome }) {
           ease: "out(2)",
           onRender: () => {
             word.style.opacity = entry.opacity;
-            word.style.filter = `blur(${entry.blur}px)`;
+            word.style.filter = entry.blur > 0.05 ? `blur(${entry.blur}px)` : "none";
           },
         }),
       );
@@ -1906,7 +1912,7 @@ function Landing({ onHome }) {
           ease: "inOut(4)",
           onRender: () => {
             word.style.opacity = s.opacity;
-            word.style.filter = `blur(${s.blur}px)`;
+            word.style.filter = s.blur > 0.05 ? `blur(${s.blur}px)` : "none";
             word.style.transform = `translateY(${s.ty}px)`;
           },
         }),
