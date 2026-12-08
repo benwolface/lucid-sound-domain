@@ -397,7 +397,7 @@ function Home({
               </span>
             ))}
           </div>
-          <p className="home-next-label">next portal opening on</p>
+          <p className="home-next-label">next portal opening</p>
           <p className="home-next-date">
             {nextPortalDate
               ? fmtPortalDate(nextPortalDate)
