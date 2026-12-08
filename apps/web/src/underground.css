@@ -987,3 +987,16 @@ body { font-weight: 300; }
   box-decoration-break: clone;
 }
 .j-domain-disclaimer { line-height: 1.9 !important; }
+
+/* About: centre the group vertically in the viewport, like Regulation. */
+@media (min-width: 769px) {
+  .is-paged .j-section:has(.j-domain-cols) {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: 80px !important;
+    padding-bottom: 80px !important;
+    box-sizing: border-box;
+  }
+}
