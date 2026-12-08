@@ -976,9 +976,10 @@ body { font-weight: 300; }
   box-decoration-break: clone;
 }
 
-/* Listening note: solid red behind the text lines only. */
+/* Listening note: cream band behind the text lines, dark ink. */
 .j-highlight {
-  background: #9e2a1c;
+  background: var(--bone, #e9e4d8);
+  color: #1a1714;
   padding: 0.18em 0.3em;
   margin: 0;
   border-radius: 0;
