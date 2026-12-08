@@ -540,3 +540,35 @@ body:has(.landing)::after {
     padding-top: calc(var(--sat) + 170px);
   }
 }
+
+/* ── Entry: the name and the typed welcome live inside the portal ── */
+.splash--in-portal {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.05em;
+  pointer-events: none;
+}
+
+.splash--in-portal .splash-word {
+  font-size: clamp(1.15rem, 2.7vw, 1.75rem);
+  line-height: 1.15;
+}
+
+.circle-text--typed {
+  z-index: 2;
+  white-space: pre-line;
+  font-style: italic;
+  font-size: clamp(1.1rem, 2vw, 1.45rem);
+  line-height: 1.5;
+  color: var(--bone);
+  text-shadow: 0 0 14px rgba(255, 255, 255, 0.35);
+}
+
+.circle-inner-white {
+  z-index: 3;
+}
