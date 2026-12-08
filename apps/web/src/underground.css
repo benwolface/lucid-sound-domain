@@ -1027,14 +1027,3 @@ body { font-weight: 300; }
     linear-gradient(90deg, transparent, rgba(233, 228, 216, 0.5), transparent) top / 100% 1px no-repeat,
     linear-gradient(90deg, transparent, rgba(233, 228, 216, 0.5), transparent) bottom / 100% 1px no-repeat;
 }
-
-/* Off-kilter paste-up: small tilts and nudges so the stack reads like a flyer. */
-.home-regulation-title { rotate: -1.2deg; translate: -6px 0; }
-.home-essence { rotate: 0.8deg; translate: 14px 0; }
-.home-ritual-row { rotate: -0.6deg; translate: -10px 0; }
-.home-next-label { rotate: 1.5deg; translate: -18px 0; }
-.home-next-date { rotate: -0.8deg; }
-.home-next-time { rotate: 0.6deg; translate: 12px 0; }
-.home-next-guest { rotate: -1deg; translate: -8px 0; }
-.home-upcoming-title { rotate: -1.4deg; translate: 16px 0; }
-.home-upcoming-date, .home-upcoming-item { rotate: 0.7deg; translate: -6px 0; }
