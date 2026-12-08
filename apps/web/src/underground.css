@@ -847,3 +847,14 @@ body { font-weight: 300; }
 @media (prefers-reduced-motion: reduce) {
   .partiful-rsvp-btn, .partiful-rsvp-text::after { transition: none; }
 }
+
+/* RSVP inverted + a touch smaller. */
+.partiful-rsvp-btn {
+  background: #1a1714 !important;
+  color: var(--bone, #e9e4d8) !important;
+  font-size: 15px !important;
+  padding: 11px 28px 10px !important;
+  border: 1px solid rgba(233, 228, 216, 0.4) !important;
+}
+.partiful-rsvp-btn:hover,
+.partiful-rsvp-btn:focus-visible { background: #26221e !important; }
