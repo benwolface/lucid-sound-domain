@@ -1232,9 +1232,17 @@ body { font-weight: 300; }
 }
 
 /* Upcoming portals: quieter than the next one. */
-.home-upcoming-item,
-.home-upcoming-date { opacity: 0.6; }
-.home-upcoming-item .home-upcoming-date { opacity: 1; }
+/* Hidden until the landing reveal, then fade in late and stop at 60%. */
+.home-center > .home-upcoming-item,
+.home-center > .home-upcoming-date {
+  opacity: 0;
+  transition: opacity 1.4s ease 2.2s, transform 1.4s ease 2.2s !important;
+}
+.home-center > .home-upcoming-item + .home-upcoming-item {
+  transition-delay: 2.6s, 2.6s !important;
+}
+.home-first-view.is-entered .home-center > .home-upcoming-item,
+.home-first-view.is-entered .home-center > .home-upcoming-date { opacity: 0.6; }
 .home-upcoming-item .guest-w { animation: none; }
 
 /* Logo is a button back to the landing page. */
