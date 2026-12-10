@@ -1198,3 +1198,22 @@ body { font-weight: 300; }
   color: var(--bone);
   animation: none;
 }
+
+/* Selectors: photos always square so names/bios start on the same line. */
+.j-artist-grid .j-artist-photo-wrap { aspect-ratio: 1 / 1; overflow: hidden; }
+.j-artist-grid .j-artist-photo-wrap > img,
+.j-artist-grid .j-artist-photo-wrap > .j-artist-photo-placeholder {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+}
+/* Standard type: names in the heading face, bios match program notes. */
+.j-artist-card-name { font-family: var(--type-display, "Akira Expanded", sans-serif) !important; margin-top: 16px !important; }
+.j-artist-card-bio, .j-artist-card-bio p {
+  font-family: "Cormorant Garamond", Georgia, serif !important;
+  font-size: 1.04rem !important;
+  line-height: 1.38 !important;
+  font-style: normal !important;
+}
+/* Tall sections: keep the top visible instead of centring it off-screen. */
+@media (min-width: 769px) {
+  .is-paged .j-section { justify-content: safe center !important; }
+}
