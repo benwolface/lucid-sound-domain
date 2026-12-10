@@ -532,7 +532,6 @@ function Home({
               src="/program-calendar.mp4"
               autoPlay
               muted
-              loop
               playsInline
               aria-label="2027 portal calendar"
             />
