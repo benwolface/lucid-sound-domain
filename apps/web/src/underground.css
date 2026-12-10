@@ -1143,3 +1143,6 @@ body { font-weight: 300; }
   }
 }
 @media (min-width: 769px) { .j-artist-grid { margin-bottom: 0 !important; } }
+
+/* 2027 calendar: up to two upcoming portals, stacked */
+.home-upcoming-item + .home-upcoming-item { margin-top: 10px; }
