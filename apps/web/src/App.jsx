@@ -342,6 +342,18 @@ function Home({
     return () => ob.disconnect();
   }, []);
 
+  // Logo rides with the page scroll instead of floating over content.
+  const logoRef = useRef(null);
+  useEffect(() => {
+    const onScroll = (e) => {
+      const el = pageRef.current;
+      if (!el || e.target !== el || !logoRef.current) return;
+      logoRef.current.style.transform = `translate(-50%, ${-el.scrollTop}px)`;
+    };
+    document.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    return () => document.removeEventListener("scroll", onScroll, { capture: true });
+  }, []);
+
   // Paged layout: one heading at a time, picked from the tabs up top.
   const goToPage = (id) => {
     setPage(id);
@@ -377,12 +389,18 @@ function Home({
       />
       <div className={`home-veil${bgReady ? " is-entered" : ""}`} />
 
-      {/* ── Fixed logo — visible when in a section, hidden between ── */}
-      <div className={`home-logo${logoVisible ? " is-visible" : ""}`}>
+      {/* ── Logo — sits at the top of the page and scrolls away with it; tap for the landing page ── */}
+      <button
+        type="button"
+        ref={logoRef}
+        className={`home-logo${logoVisible ? " is-visible" : ""}`}
+        onClick={() => goToPage("home")}
+        aria-label="Back to the landing page"
+      >
         <span className="home-logo-word">LUCID</span>
         <span className="home-logo-word">SOUND</span>
         <span className="home-logo-word">DOMAIN</span>
-      </div>
+      </button>
 
       <PageTabs page={page} onSelect={goToPage} navReady={navReady} />
 
