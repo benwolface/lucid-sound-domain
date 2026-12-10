@@ -15,7 +15,6 @@ const {
   updateArchiveCaption,
   updateArtistPhotoUrl,
   updateArtists,
-  updateImHereEnabled,
   updatePortalDates,
 } = require("../store");
 const { createClient } = require("@supabase/supabase-js");
@@ -98,7 +97,6 @@ function adminRouter() {
     try {
       const settings = await getSettings();
       return res.json({
-        imHereEnabled: settings.im_here_enabled,
         nextPortalDate: settings.next_portal_date ?? null,
         upcomingPortalDate: settings.upcoming_portal_date ?? null,
         nextPortalGuest: settings.next_portal_guest ?? null,
@@ -120,7 +118,6 @@ function adminRouter() {
   // POST /api/admin/settings — update settings
   router.post("/settings", async (req, res) => {
     const {
-      imHereEnabled,
       nextPortalDate,
       upcomingPortalDate,
       nextPortalGuest,
@@ -138,9 +135,6 @@ function adminRouter() {
       }
     }
     try {
-      if (typeof imHereEnabled === "boolean") {
-        await updateImHereEnabled(imHereEnabled);
-      }
       if (
         nextPortalDate !== undefined ||
         upcomingPortalDate !== undefined ||
@@ -171,7 +165,6 @@ function adminRouter() {
       }
       const settings = await getSettings();
       return res.json({
-        imHereEnabled: settings.im_here_enabled,
         nextPortalDate: settings.next_portal_date ?? null,
         upcomingPortalDate: settings.upcoming_portal_date ?? null,
         nextPortalGuest: settings.next_portal_guest ?? null,

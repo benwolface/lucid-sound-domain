@@ -35,7 +35,6 @@ function isoDate(daysFromNow) {
 async function seed(store) {
   const nextPortal = isoDate(14);
   Object.assign(store.db.settings, {
-    im_here_enabled: false,
     next_portal_date: nextPortal,
     upcoming_portal_date: isoDate(42),
     next_portal_guest: "Sample Guest DJ",
