@@ -1217,3 +1217,16 @@ body { font-weight: 300; }
 @media (min-width: 769px) {
   .is-paged .j-section { justify-content: safe center !important; }
 }
+
+/* Selectors: card rows don't stretch (that pushed the shorter card's name down),
+   and the heading rule spans exactly the photo row. */
+.j-artist-grid > .j-artist-card { align-content: start !important; align-self: start; }
+@media (min-width: 769px) {
+  .is-paged .j-section:has(.j-artist-grid) > .j-section-heading,
+  .is-paged .j-section:has(.j-artist-grid) > .j-artist-grid {
+    --sel-gap: clamp(32px, 5vw, 80px);
+    width: min(calc(100vw - 2 * (clamp(16px, 2.4vw, 32px) + 88px + 40px)), calc(68vh + var(--sel-gap))) !important;
+  }
+  .is-paged .j-section > .j-artist-grid { gap: var(--sel-gap); }
+  .j-artist-grid > .j-artist-card { flex: 1 1 0 !important; min-width: 0; }
+}
