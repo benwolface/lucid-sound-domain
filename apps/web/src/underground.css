@@ -1236,3 +1236,12 @@ body { font-weight: 300; }
 .home-upcoming-date { opacity: 0.6; }
 .home-upcoming-item .home-upcoming-date { opacity: 1; }
 .home-upcoming-item .guest-w { animation: none; }
+
+/* Logo is a button back to the landing page. */
+button.home-logo {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+button.home-logo.is-visible { pointer-events: auto; }
