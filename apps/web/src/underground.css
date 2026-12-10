@@ -59,21 +59,21 @@ body:has(.landing)::after {
   display: none;
 }
 
-/* ── Photos: xeroxed, not graded (the full-page background keeps its colour) ── */
+/* ── Photos: full colour ── */
 .j-domain-img,
 .j-artist-photo,
 .j-artist-statement-image,
 .j-domain-image-wrap img,
 .archive-video-thumb,
 .polaroid img {
-  filter: grayscale(1) contrast(1.3) brightness(0.92);
+  filter: none;
   transition: filter 0.4s ease;
 }
 
 .j-domain-img:hover,
 .j-artist-photo:hover,
 .polaroid:hover img {
-  filter: grayscale(0.2) contrast(1.15);
+  filter: contrast(1.05);
 }
 
 /* ── Kill the glow everywhere on the home page ── */
@@ -1088,3 +1088,99 @@ body { font-weight: 300; }
 .j-program-side { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
 .j-program-side .j-section-heading { margin-top: 0; }
 .j-program-side .j-attend-schedule { max-width: none !important; width: 100%; }
+
+/* Sign-off sits at the end of each page's scroll, never over content. */
+.page-signoff {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  transform: none;
+  margin: 0 auto;
+  padding: 24px 0 calc(20px + var(--sab));
+  width: max-content;
+}
+@media (min-width: 769px) {
+  .is-paged .j-section { min-height: calc(100vh - 160px); }
+}
+
+/* Selectors: side by side on desktop, stacked on mobile. */
+@media (min-width: 769px) {
+  .j-artist-grid {
+    flex-direction: row !important;
+    align-items: stretch;
+    width: 100% !important;
+    max-width: none !important;
+  }
+  .j-artist-grid > .j-artist-card {
+    flex: 1 1 0;
+    min-width: 0;
+    grid-template-columns: 1fr;
+    grid-template-areas: "photo" "name" "bio";
+  }
+}
+
+/* Desktop: each section centred in the full viewport; the sign-off sits in the
+   bottom padding (never over content) and moves down if content runs long. */
+@media (min-width: 769px) {
+  .is-paged .j-section {
+    min-height: 100vh;
+    padding-top: 18vh !important;
+    padding-bottom: 18vh !important;
+  }
+  .page-signoff { margin-top: -18vh; padding: 2vh 0; }
+  .page-signoff-mark { width: min(100px, 9vh); }
+  .j-program-video { max-height: 58vh; }
+
+  /* Selectors: smaller photos so both cards and the logo fit one screen. */
+  .j-artist-grid > .j-artist-card .j-artist-photo-wrap {
+    width: min(100%, 34vh);
+  }
+}
+@media (min-width: 769px) {
+  .is-paged .j-section:has(.j-domain-cols) {
+    padding-top: 18vh !important;
+    padding-bottom: 18vh !important;
+  }
+}
+@media (min-width: 769px) { .j-artist-grid { margin-bottom: 0 !important; } }
+
+/* 2027 calendar: up to two upcoming portals, stacked */
+.home-upcoming-item + .home-upcoming-item { margin-top: 10px; }
+
+/* Program: size the group to its content so video + schedule centre as one unit. */
+@media (min-width: 769px) {
+  .is-paged .j-section > .j-program-cols {
+    grid-template-columns: auto minmax(0, 600px);
+    justify-content: center;
+  }
+  .j-program-cols .j-program-video {
+    width: auto;
+    max-width: 38vw;
+    height: auto;
+  }
+}
+
+/* Selectors: one rule under the heading, not two. */
+.j-artist-grid > .j-artist-card { border-top: 0 !important; }
+
+/* Selectors: centred on the page like About and Program. */
+@media (min-width: 769px) {
+  .is-paged .j-section:has(.j-artist-grid) {
+    margin-left: calc(-1 * (clamp(16px, 2.4vw, 32px) + 88px));
+    width: 100vw;
+    max-width: none;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+  .is-paged .j-section:has(.j-artist-grid) > * {
+    width: min(1080px, calc(100vw - 2 * (clamp(16px, 2.4vw, 32px) + 88px + 40px)));
+    max-width: none !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+  .is-paged .j-section > .j-artist-grid {
+    justify-content: center;
+    gap: clamp(32px, 5vw, 80px);
+  }
+  .j-artist-grid > .j-artist-card { flex: 0 1 min(100%, 34vh) !important; }
+}

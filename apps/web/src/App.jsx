@@ -18,6 +18,23 @@ const PORTAL_FINAL_ARRIVAL_LABEL = "7:45 PM";
 const PORTAL_END_LABEL = "11:30 PM";
 const PORTAL_DATE_PENDING_COPY = "next date opening soon";
 const UPCOMING_DATE_PENDING_COPY = "more soon";
+// 2027 portal calendar. Add dates/guests here as they're confirmed.
+const PORTAL_CALENDAR = [
+  { date: "2027-01-15", guest: "Day Astro" },
+  { date: "2027-02-12", guest: "BROKE LEG" },
+];
+const UPCOMING_PORTAL_LIMIT = 2;
+
+function todayIso() {
+  return new Date().toLocaleDateString("en-CA", { timeZone: PORTAL_TIME_ZONE });
+}
+
+function upcomingFromCalendar(nextDate) {
+  const after = nextDate && nextDate > todayIso() ? nextDate : todayIso();
+  return PORTAL_CALENDAR.filter((p) => p.date > after && p.date !== nextDate)
+    .slice(0, UPCOMING_PORTAL_LIMIT);
+}
+
 const PUBLIC_CALENDAR_LOCATION = "Location shared on Partiful";
 const CALENDAR_DESCRIPTION =
   "The next portal opens. Arrival details are shared with confirmed guests. lucidsounddomain.com";
@@ -369,14 +386,6 @@ function Home({
 
       <PageTabs page={page} onSelect={goToPage} navReady={navReady} />
 
-      {/* ── Sign-off: the dancers above "remain present", on every page ── */}
-      <div
-        className={`page-signoff${navReady ? " is-entered" : ""}`}
-        aria-label="remain present"
-      >
-        <span className="page-signoff-mark" aria-hidden="true" />
-        <p className="page-signoff-text">remain present</p>
-      </div>
 
       {/* ── First viewport ── */}
       <div
@@ -412,14 +421,25 @@ function Home({
           )}
           <PartifulRsvp url={nextPortalDate ? nextPortalPartifulUrl : null} />
           <p className="home-upcoming-title">Upcoming portals</p>
-          <p className="home-upcoming-date">
-            {upcomingPortalDate
-              ? fmtPortalDate(upcomingPortalDate)
-              : UPCOMING_DATE_PENDING_COPY}
-          </p>
-          {upcomingPortalGuest && (
-            <p className="home-upcoming-guest"><span className="guest-w">w/</span><span className="guest-name">{upcomingPortalGuest}</span></p>
-          )}
+          {(() => {
+            const fromCalendar = upcomingFromCalendar(nextPortalDate);
+            const list = fromCalendar.length
+              ? fromCalendar
+              : upcomingPortalDate
+                ? [{ date: upcomingPortalDate, guest: upcomingPortalGuest }]
+                : [];
+            if (!list.length) {
+              return <p className="home-upcoming-date">{UPCOMING_DATE_PENDING_COPY}</p>;
+            }
+            return list.map((p) => (
+              <div key={p.date} className="home-upcoming-item">
+                <p className="home-upcoming-date">{fmtPortalDate(p.date)}</p>
+                {p.guest && (
+                  <p className="home-upcoming-guest"><span className="guest-w">w/</span><span className="guest-name">{p.guest}</span></p>
+                )}
+              </div>
+            ));
+          })()}
           <a
             href="https://www.instagram.com/lucidsounddomain/"
             target="_blank"
@@ -540,29 +560,28 @@ function Home({
             <div className="j-animate j-attend-schedule">
               <p className="j-attend-slot">{PORTAL_START_LABEL} · Arrival</p>
               <p className="j-attend-note">
-                Settle into the space, browse the library, and prepare to
-                listen.
+                Settle into the space.
               </p>
               <p className="j-attend-slot">
                 {PORTAL_FINAL_ARRIVAL_LABEL} · Final Arrival
               </p>
               <p className="j-attend-note">
-                The listening room is sealed from 8:00-9:00 PM.
+                The listening domain will be sealed from 8:00-9:00 PM.<br />No late entry.
               </p>
               <p className="j-attend-slot">
                 {artist1Name
                   ? `8:00 PM · Regulation w/ ${artist1Name}`
                   : "8:00 PM · Regulation"}
               </p>
-              <p className="j-attend-note">Silent deep listening.</p>
+              <p className="j-attend-note">Deep listening.</p>
               <p className="j-attend-slot">9:00 PM · Break</p>
               <p className="j-attend-note">
                 Tea, snacks, and time to nourish yourself.
               </p>
               <p className="j-attend-slot">
                 {artist2Name
-                  ? `9:30 PM · Sensory Ritual w/ ${artist2Name}`
-                  : "9:30 PM · Sensory Ritual"}
+                  ? `9:30 PM · Release w/ ${artist2Name}`
+                  : "9:30 PM · Release"}
               </p>
               <p className="j-attend-note">From stillness into movement.</p>
             </div>
@@ -666,6 +685,14 @@ function Home({
             />
           </section>
         </div>
+      </div>
+      {/* ── Sign-off: the dancers above "remain present", at the end of every page's scroll ── */}
+      <div
+        className={`page-signoff${navReady ? " is-entered" : ""}`}
+        aria-label="remain present"
+      >
+        <span className="page-signoff-mark" aria-hidden="true" />
+        <p className="page-signoff-text">remain present</p>
       </div>
       <MobileTimeline active={active} pageRef={pageRef} navReady={navReady} />
 
