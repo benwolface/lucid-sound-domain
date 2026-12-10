@@ -1080,7 +1080,7 @@ function ArchiveSection() {
           <p className="j-animate j-archive-hint">
             moments preserved from previous portals
           </p>
-          <PolaroidPile photos={photos} onPhotoClick={setZoomPhoto} />
+          <PhotoBook photos={photos} onPhotoClick={setZoomPhoto} />
         </>
       )}
       {videos.length > 0 && (
@@ -1184,99 +1184,60 @@ function ArchiveSection() {
   );
 }
 
-function PolaroidPile({ photos, onPhotoClick }) {
-  const wrapRef = useRef(null);
-  // id -> { x, y (% of container), rot (deg) }
-  const [pos, setPos] = useState({});
-  // z-order: last id in the array sits on top
-  const [order, setOrder] = useState([]);
-  const dragRef = useRef(null);
+// Archive as a photo book: a spread of polaroids, flipped with ‹ ›, arrow keys or a swipe.
+function PhotoBook({ photos, onPhotoClick }) {
+  const [perPage, setPerPage] = useState(() =>
+    typeof window !== "undefined" && window.matchMedia("(max-width: 768px)").matches ? 1 : 2,
+  );
+  const [page, setPage] = useState(0);
+  const touchX = useRef(null);
 
   useEffect(() => {
-    const next = {};
-    photos.forEach((ph, i) => {
-      next[ph.id] = {
-        x: 4 + scatterRand(i, 1) * 62,
-        y: 4 + scatterRand(i, 2) * 44,
-        rot: -13 + scatterRand(i, 3) * 26,
-      };
-    });
-    setPos(next);
-    setOrder(photos.map((ph) => ph.id));
-  }, [photos]);
+    const mq = window.matchMedia("(max-width: 768px)");
+    const sync = () => setPerPage(mq.matches ? 1 : 2);
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
-  function onPointerDown(e, id) {
-    const wrap = wrapRef.current;
-    const p = pos[id];
-    if (!wrap || !p) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    const rect = wrap.getBoundingClientRect();
-    dragRef.current = {
-      id,
-      startX: e.clientX,
-      startY: e.clientY,
-      origX: (p.x / 100) * rect.width,
-      origY: (p.y / 100) * rect.height,
-      rect,
-      moved: 0,
-    };
-    setOrder((o) => [...o.filter((x) => x !== id), id]);
-  }
-
-  function onPointerMove(e) {
-    const d = dragRef.current;
-    if (!d) return;
-    d.moved = Math.max(
-      d.moved,
-      Math.hypot(e.clientX - d.startX, e.clientY - d.startY),
-    );
-    const nx = d.origX + (e.clientX - d.startX);
-    const ny = d.origY + (e.clientY - d.startY);
-    setPos((p) => ({
-      ...p,
-      [d.id]: {
-        ...p[d.id],
-        x: Math.max(-8, Math.min(80, (nx / d.rect.width) * 100)),
-        y: Math.max(-4, Math.min(86, (ny / d.rect.height) * 100)),
-      },
-    }));
-  }
-
-  function onPointerUp() {
-    const d = dragRef.current;
-    dragRef.current = null;
-    // Barely moved = a tap, not a drag — hold the photo up to look closer
-    if (d && d.moved < 6 && onPhotoClick) {
-      const ph = photos.find((x) => x.id === d.id);
-      if (ph) onPhotoClick(ph);
-    }
-  }
+  const pages = Math.max(1, Math.ceil(photos.length / perPage));
+  const current = Math.min(page, pages - 1);
+  const go = (d) => setPage((p) => Math.max(0, Math.min(pages - 1, Math.min(p, pages - 1) + d)));
+  const spread = photos.slice(current * perPage, current * perPage + perPage);
 
   return (
-    <div ref={wrapRef} className="j-animate polaroid-table">
-      {photos.map((ph) => {
-        const p = pos[ph.id];
-        if (!p) return null;
-        return (
-          <div
+    <div
+      className="j-animate photo-book"
+      tabIndex={0}
+      aria-label="archive photo book"
+      onKeyDown={(e) => {
+        if (e.key === "ArrowLeft") go(-1);
+        if (e.key === "ArrowRight") go(1);
+      }}
+      onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }}
+      onTouchEnd={(e) => {
+        if (touchX.current == null) return;
+        const dx = e.changedTouches[0].clientX - touchX.current;
+        touchX.current = null;
+        if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+      }}
+    >
+      <button type="button" className="photo-book-nav" onClick={() => go(-1)} disabled={current === 0} aria-label="previous page">‹</button>
+      <div className="photo-book-spread" key={current}>
+        {spread.map((ph, i) => (
+          <button
+            type="button"
             key={ph.id}
-            className="polaroid"
-            style={{
-              left: `${p.x}%`,
-              top: `${p.y}%`,
-              transform: `rotate(${p.rot}deg)`,
-              zIndex: order.indexOf(ph.id) + 1,
-            }}
-            onPointerDown={(e) => onPointerDown(e, ph.id)}
-            onPointerMove={onPointerMove}
-            onPointerUp={onPointerUp}
-            onPointerCancel={onPointerUp}
+            className="polaroid photo-book-page"
+            style={{ "--tilt": `${(i % 2 ? 1 : -1) * (1 + scatterRand(current * perPage + i, 3) * 2)}deg` }}
+            onClick={() => onPhotoClick?.(ph)}
           >
             <img src={ph.url} alt={ph.caption || "archive photo"} draggable={false} />
             {ph.caption && <span className="polaroid-caption">{ph.caption}</span>}
-          </div>
-        );
-      })}
+          </button>
+        ))}
+      </div>
+      <button type="button" className="photo-book-nav" onClick={() => go(1)} disabled={current >= pages - 1} aria-label="next page">›</button>
+      <p className="photo-book-count">{current + 1} / {pages}</p>
     </div>
   );
 }
