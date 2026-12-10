@@ -473,19 +473,6 @@ const HTML = `<!DOCTYPE html>
     <!-- CONTROLS -->
     <div class="section">
       <div class="section-title" style="margin-bottom:14px">Controls</div>
-      <div class="toggle-row">
-        <div>
-          <div class="toggle-label">i'm here button</div>
-          <div class="toggle-sub">Show the arrival button on the landing page</div>
-        </div>
-        <label class="toggle-switch">
-          <input type="checkbox" id="im-here-toggle" onchange="setImHere(this.checked)" />
-          <span class="toggle-track"></span>
-        </label>
-      </div>
-
-      <hr class="divider" />
-
       <div class="date-row">
         <div class="date-label">NEXT PORTAL DATE</div>
         <div class="date-input-row">
@@ -527,48 +514,6 @@ const HTML = `<!DOCTYPE html>
         </div>
         <div class="date-preview" id="upcoming-portal-guest-status"></div>
       </div>
-    </div>
-
-    <!-- PARTIFUL SNAPSHOT -->
-    <div class="section">
-      <div class="section-header">
-        <div class="section-title">Partiful Snapshot</div>
-        <div class="selection-controls">
-          <button class="link-btn" onclick="analyzePartifulCsv()">Refresh</button>
-          <button class="link-btn" onclick="openPartifulLink()">Open Partiful</button>
-          <button class="link-btn archive-del" onclick="clearPartifulData()">Clear</button>
-        </div>
-      </div>
-
-      <div class="partiful-help">"Open Partiful" uses the Next Portal Partiful Link above.</div>
-
-      <div class="date-row">
-        <div class="date-label">ROOM CAPACITY FOR SNAPSHOT</div>
-        <div class="date-input-row">
-          <input type="number" id="partiful-capacity" class="input" min="1" step="1" value="18" oninput="savePartifulPrefs(); analyzePartifulCsv()" />
-          <input type="file" id="partiful-csv-file" class="input-file" accept=".csv,text/csv" onchange="loadPartifulCsvFile(this)" />
-        </div>
-        <div class="partiful-help">Export a Guest List CSV from Partiful, then upload it here. This is a manual snapshot, not live sync. Guest data stays in this admin browser session.</div>
-        <div class="date-preview" id="partiful-last-imported"></div>
-      </div>
-
-      <div class="date-row">
-        <div class="date-label">OR PASTE PARTIFUL CSV</div>
-        <textarea id="partiful-csv" class="input partiful-csv" placeholder="Paste the Partiful Guest List CSV here..." oninput="analyzePartifulCsv()"></textarea>
-      </div>
-
-      <div class="capacity-state" id="partiful-state">
-        <div class="capacity-state-label">Awaiting export</div>
-        <div class="capacity-state-main">Add a Partiful CSV snapshot to calculate capacity.</div>
-      </div>
-
-      <div class="result-summary">
-        <div class="stat success"><div class="stat-num" id="partiful-confirmed">—</div><div class="stat-label">Confirmed</div></div>
-        <div class="stat"><div class="stat-num" id="partiful-remaining">—</div><div class="stat-label">Spots left</div></div>
-        <div class="stat"><div class="stat-num" id="partiful-waitlist">—</div><div class="stat-label">Waitlist</div></div>
-      </div>
-      <div class="date-preview" id="partiful-note" style="margin-top:0"></div>
-      <div id="partiful-breakdown"></div>
     </div>
 
     <!-- ARTISTS -->
@@ -793,8 +738,6 @@ const HTML = `<!DOCTYPE html>
     loadArchive();
     loadSettings();
     loadAdminArchive();
-    loadPartifulPrefs();
-    analyzePartifulCsv();
   }
 
   // ── Partiful snapshot — CSV stays client-side in this admin session ──
@@ -1204,7 +1147,6 @@ const HTML = `<!DOCTYPE html>
   async function loadSettings() {
     const res = await fetch("/api/admin/settings", { headers: { "x-admin-secret": adminSecret } });
     const data = await res.json();
-    document.getElementById("im-here-toggle").checked = !!data.imHereEnabled;
     if (data.nextPortalDate) {
       document.getElementById("next-portal-date").value = data.nextPortalDate;
       updateDatePreview("next");
