@@ -1230,3 +1230,9 @@ body { font-weight: 300; }
   .is-paged .j-section > .j-artist-grid { gap: var(--sel-gap); }
   .j-artist-grid > .j-artist-card { flex: 1 1 0 !important; min-width: 0; }
 }
+
+/* Upcoming portals: quieter than the next one. */
+.home-upcoming-item,
+.home-upcoming-date { opacity: 0.6; }
+.home-upcoming-item .home-upcoming-date { opacity: 1; }
+.home-upcoming-item .guest-w { animation: none; }
