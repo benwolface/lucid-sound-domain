@@ -526,7 +526,6 @@ function Home({
 
           {/* ── Flow ── */}
           <section id="j-flow" className="j-section" data-section="flow">
-            <h2 className="j-animate j-section-heading">Program</h2>
             <div className="j-program-cols">
             <video
               className="j-animate j-program-video"
@@ -537,6 +536,8 @@ function Home({
               playsInline
               aria-label="2027 portal calendar"
             />
+            <div className="j-program-side">
+            <h2 className="j-animate j-section-heading">Program</h2>
             <div className="j-animate j-attend-schedule">
               <p className="j-attend-slot">{PORTAL_START_LABEL} · Arrival</p>
               <p className="j-attend-note">
@@ -565,6 +566,7 @@ function Home({
                   : "9:30 PM · Sensory Ritual"}
               </p>
               <p className="j-attend-note">From stillness into movement.</p>
+            </div>
             </div>
             </div>
           </section>

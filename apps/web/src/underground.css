@@ -1083,3 +1083,8 @@ body { font-weight: 300; }
     margin-right: auto !important;
   }
 }
+
+/* Program: heading + schedule sit together in the right column, centred beside the video. */
+.j-program-side { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.j-program-side .j-section-heading { margin-top: 0; }
+.j-program-side .j-attend-schedule { max-width: none !important; width: 100%; }
