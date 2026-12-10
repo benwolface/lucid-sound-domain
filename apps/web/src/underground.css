@@ -1159,3 +1159,6 @@ body { font-weight: 300; }
     height: auto;
   }
 }
+
+/* Selectors: one rule under the heading, not two. */
+.j-artist-grid > .j-artist-card { border-top: 0 !important; }

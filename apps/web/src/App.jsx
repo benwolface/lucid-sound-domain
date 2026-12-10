@@ -580,8 +580,8 @@ function Home({
               </p>
               <p className="j-attend-slot">
                 {artist2Name
-                  ? `9:30 PM · Sensory Ritual w/ ${artist2Name}`
-                  : "9:30 PM · Sensory Ritual"}
+                  ? `9:30 PM · Release w/ ${artist2Name}`
+                  : "9:30 PM · Release"}
               </p>
               <p className="j-attend-note">From stillness into movement.</p>
             </div>
