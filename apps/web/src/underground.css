@@ -1088,3 +1088,33 @@ body { font-weight: 300; }
 .j-program-side { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
 .j-program-side .j-section-heading { margin-top: 0; }
 .j-program-side .j-attend-schedule { max-width: none !important; width: 100%; }
+
+/* Sign-off sits at the end of each page's scroll, never over content. */
+.page-signoff {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  transform: none;
+  margin: 0 auto;
+  padding: 24px 0 calc(20px + var(--sab));
+  width: max-content;
+}
+@media (min-width: 769px) {
+  .is-paged .j-section { min-height: calc(100vh - 160px); }
+}
+
+/* Selectors: side by side on desktop, stacked on mobile. */
+@media (min-width: 769px) {
+  .j-artist-grid {
+    flex-direction: row !important;
+    align-items: stretch;
+    width: 100% !important;
+    max-width: none !important;
+  }
+  .j-artist-grid > .j-artist-card {
+    flex: 1 1 0;
+    min-width: 0;
+    grid-template-columns: 1fr;
+    grid-template-areas: "photo" "name" "bio";
+  }
+}

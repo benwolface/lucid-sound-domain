@@ -369,14 +369,6 @@ function Home({
 
       <PageTabs page={page} onSelect={goToPage} navReady={navReady} />
 
-      {/* ── Sign-off: the dancers above "remain present", on every page ── */}
-      <div
-        className={`page-signoff${navReady ? " is-entered" : ""}`}
-        aria-label="remain present"
-      >
-        <span className="page-signoff-mark" aria-hidden="true" />
-        <p className="page-signoff-text">remain present</p>
-      </div>
 
       {/* ── First viewport ── */}
       <div
@@ -666,6 +658,14 @@ function Home({
             />
           </section>
         </div>
+      </div>
+      {/* ── Sign-off: the dancers above "remain present", at the end of every page's scroll ── */}
+      <div
+        className={`page-signoff${navReady ? " is-entered" : ""}`}
+        aria-label="remain present"
+      >
+        <span className="page-signoff-mark" aria-hidden="true" />
+        <p className="page-signoff-text">remain present</p>
       </div>
       <MobileTimeline active={active} pageRef={pageRef} navReady={navReady} />
 
