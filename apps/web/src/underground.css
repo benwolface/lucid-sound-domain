@@ -59,21 +59,21 @@ body:has(.landing)::after {
   display: none;
 }
 
-/* ── Photos: xeroxed, not graded (the full-page background keeps its colour) ── */
+/* ── Photos: full colour ── */
 .j-domain-img,
 .j-artist-photo,
 .j-artist-statement-image,
 .j-domain-image-wrap img,
 .archive-video-thumb,
 .polaroid img {
-  filter: grayscale(1) contrast(1.3) brightness(0.92);
+  filter: none;
   transition: filter 0.4s ease;
 }
 
 .j-domain-img:hover,
 .j-artist-photo:hover,
 .polaroid:hover img {
-  filter: grayscale(0.2) contrast(1.15);
+  filter: contrast(1.05);
 }
 
 /* ── Kill the glow everywhere on the home page ── */
@@ -1146,3 +1146,16 @@ body { font-weight: 300; }
 
 /* 2027 calendar: up to two upcoming portals, stacked */
 .home-upcoming-item + .home-upcoming-item { margin-top: 10px; }
+
+/* Program: size the group to its content so video + schedule centre as one unit. */
+@media (min-width: 769px) {
+  .is-paged .j-section > .j-program-cols {
+    grid-template-columns: auto minmax(0, 600px);
+    justify-content: center;
+  }
+  .j-program-cols .j-program-video {
+    width: auto;
+    max-width: 38vw;
+    height: auto;
+  }
+}

@@ -560,21 +560,20 @@ function Home({
             <div className="j-animate j-attend-schedule">
               <p className="j-attend-slot">{PORTAL_START_LABEL} · Arrival</p>
               <p className="j-attend-note">
-                Settle into the space, browse the library, and prepare to
-                listen.
+                Settle into the space.
               </p>
               <p className="j-attend-slot">
                 {PORTAL_FINAL_ARRIVAL_LABEL} · Final Arrival
               </p>
               <p className="j-attend-note">
-                The listening room is sealed from 8:00-9:00 PM.
+                The listening domain will be sealed from 8:00-9:00 PM. No late entry.
               </p>
               <p className="j-attend-slot">
                 {artist1Name
                   ? `8:00 PM · Regulation w/ ${artist1Name}`
                   : "8:00 PM · Regulation"}
               </p>
-              <p className="j-attend-note">Silent deep listening.</p>
+              <p className="j-attend-note">Deep listening.</p>
               <p className="j-attend-slot">9:00 PM · Break</p>
               <p className="j-attend-note">
                 Tea, snacks, and time to nourish yourself.
