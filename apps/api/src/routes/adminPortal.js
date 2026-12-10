@@ -1452,14 +1452,6 @@ const HTML = `<!DOCTYPE html>
     setTimeout(() => { status.textContent = ""; }, 2000);
   }
 
-  async function setImHere(enabled) {
-    await fetch("/api/admin/settings", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-admin-secret": adminSecret },
-      body: JSON.stringify({ imHereEnabled: enabled })
-    });
-  }
-
   function fmtPortalDate(isoDate) {
     if (!isoDate) return "";
     // Parse as local date to avoid UTC offset shifting the day
