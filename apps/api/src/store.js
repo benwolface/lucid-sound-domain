@@ -243,7 +243,7 @@ async function getAllParticipants() {
 }
 
 const SETTINGS_COLUMNS =
-  "im_here_enabled, next_portal_date, upcoming_portal_date, next_portal_guest, upcoming_portal_guest, artist1_name, artist1_bio, artist2_name, artist2_bio, artist1_photo_url, artist2_photo_url";
+  "next_portal_date, upcoming_portal_date, next_portal_guest, upcoming_portal_guest, artist1_name, artist1_bio, artist2_name, artist2_bio, artist1_photo_url, artist2_photo_url";
 
 async function getSettings() {
   const { data, error } = await supabase
@@ -259,14 +259,6 @@ async function getSettings() {
     return { ...fallback.data, next_portal_partiful_url: null };
   }
   throw error;
-}
-
-async function updateImHereEnabled(enabled) {
-  const { error } = await supabase
-    .from("app_settings")
-    .update({ im_here_enabled: enabled })
-    .eq("id", true);
-  if (error) throw error;
 }
 
 async function updatePortalDates({ nextPortalDate, upcomingPortalDate, nextPortalGuest, upcomingPortalGuest, nextPortalPartifulUrl }) {
@@ -484,7 +476,6 @@ module.exports = {
   updateArchiveCaption,
   updateArtistPhotoUrl,
   updateArtists,
-  updateImHereEnabled,
   updateParticipantEmail,
   updatePortalDates,
   upsertUser
