@@ -1162,3 +1162,25 @@ body { font-weight: 300; }
 
 /* Selectors: one rule under the heading, not two. */
 .j-artist-grid > .j-artist-card { border-top: 0 !important; }
+
+/* Selectors: centred on the page like About and Program. */
+@media (min-width: 769px) {
+  .is-paged .j-section:has(.j-artist-grid) {
+    margin-left: calc(-1 * (clamp(16px, 2.4vw, 32px) + 88px));
+    width: 100vw;
+    max-width: none;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+  .is-paged .j-section:has(.j-artist-grid) > * {
+    width: min(1080px, calc(100vw - 2 * (clamp(16px, 2.4vw, 32px) + 88px + 40px)));
+    max-width: none !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+  .is-paged .j-section > .j-artist-grid {
+    justify-content: center;
+    gap: clamp(32px, 5vw, 80px);
+  }
+  .j-artist-grid > .j-artist-card { flex: 0 1 min(100%, 34vh) !important; }
+}
