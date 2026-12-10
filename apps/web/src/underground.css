@@ -1118,3 +1118,28 @@ body { font-weight: 300; }
     grid-template-areas: "photo" "name" "bio";
   }
 }
+
+/* Desktop: each section centred in the full viewport; the sign-off sits in the
+   bottom padding (never over content) and moves down if content runs long. */
+@media (min-width: 769px) {
+  .is-paged .j-section {
+    min-height: 100vh;
+    padding-top: 18vh !important;
+    padding-bottom: 18vh !important;
+  }
+  .page-signoff { margin-top: -18vh; padding: 2vh 0; }
+  .page-signoff-mark { width: min(100px, 9vh); }
+  .j-program-video { max-height: 58vh; }
+
+  /* Selectors: smaller photos so both cards and the logo fit one screen. */
+  .j-artist-grid > .j-artist-card .j-artist-photo-wrap {
+    width: min(100%, 34vh);
+  }
+}
+@media (min-width: 769px) {
+  .is-paged .j-section:has(.j-domain-cols) {
+    padding-top: 18vh !important;
+    padding-bottom: 18vh !important;
+  }
+}
+@media (min-width: 769px) { .j-artist-grid { margin-bottom: 0 !important; } }
