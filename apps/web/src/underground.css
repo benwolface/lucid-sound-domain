@@ -1184,3 +1184,17 @@ body { font-weight: 300; }
   }
   .j-artist-grid > .j-artist-card { flex: 0 1 min(100%, 34vh) !important; }
 }
+
+/* Selectors heading centred over the cards. */
+@media (min-width: 769px) {
+  .is-paged .j-section:has(.j-artist-grid) > .j-section-heading { text-align: center; }
+}
+
+/* Landing: artist name plain, no shine. */
+.guest-name {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: var(--bone);
+  animation: none;
+}
