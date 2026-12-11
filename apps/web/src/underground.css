@@ -1376,3 +1376,14 @@ button.home-logo.is-visible { pointer-events: auto; }
 @media (prefers-reduced-motion: reduce) {
   .polaroid-reel { overflow: hidden; }
 }
+
+/* Artist names: mixed-case serif instead of all-caps Akira. */
+.guest-name,
+.j-artist-card-name {
+  font-family: "Cormorant Garamond", Georgia, serif !important;
+  text-transform: none !important;
+  letter-spacing: 0.01em !important;
+  font-weight: 500 !important;
+}
+.guest-name { font-size: 1.25rem !important; }
+.j-artist-card-name { font-size: 1.7rem !important; }
