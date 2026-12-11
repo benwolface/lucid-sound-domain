@@ -1612,3 +1612,20 @@ button.home-logo.is-visible { pointer-events: auto; }
   .home-page[data-page="home"] .page-signoff { flex-direction: column !important; gap: 4px !important; }
   .is-paged[data-page="home"] .home-first-view { padding-bottom: calc(var(--m-bar) + 60px) !important; }
 }
+@media (max-width: 768px) {
+  /* Arrows back on phones, floating over the reel edges so it keeps its width. */
+  .polaroid-reel-wrap { position: relative; }
+  .polaroid-reel-wrap > .polaroid-reel-nav {
+    display: inline-flex !important;
+    position: absolute !important;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 3;
+    width: 36px !important;
+    height: 36px !important;
+    background: rgba(0, 0, 0, 0.55) !important;
+  }
+  .polaroid-reel-wrap > .polaroid-reel-nav:first-child { left: 4px; }
+  .polaroid-reel-wrap > .polaroid-reel-nav:last-child { right: 4px; }
+}
+@media (max-width: 768px) { .polaroid-reel-wrap > .polaroid-reel-nav { background: rgba(0,0,0,0.72) !important; border: 1px solid var(--bone) !important; color: var(--bone) !important; opacity: 1 !important; font-size: 1.3rem !important; } }
