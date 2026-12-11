@@ -2019,3 +2019,24 @@ button.home-logo.is-visible { pointer-events: auto; }
 #j-contribute .j-subscribe form { display: flex; flex-direction: column; align-items: center; }
 #j-contribute .j-subscribe input[type="email"],
 #j-contribute .j-subscribe input { width: min(100%, 260px) !important; max-width: 260px !important; text-align: center; margin-inline: auto !important; }
+
+/* Subscribe: one underlined line with an enter arrow on the right, no button. */
+.j-subscribe-row {
+  position: relative;
+  width: min(100%, 260px);
+  margin: 0 auto;
+}
+#j-contribute .j-subscribe-row .j-subscribe-input {
+  width: 100% !important; max-width: none !important;
+  padding-right: 32px !important; padding-left: 32px !important;
+  box-sizing: border-box;
+}
+.j-subscribe-arrow {
+  position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+  background: none; border: 0; padding: 4px 2px; cursor: pointer;
+  color: var(--stamp); font: 400 1.25rem/1 var(--type-mono);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.j-subscribe-arrow:disabled { opacity: 0.35; cursor: default; }
+.j-subscribe-arrow:not(:disabled):hover { transform: translate(3px, -50%); }
+#j-contribute .j-subscribe-row { width: min(100%, 260px) !important; max-width: 260px !important; flex: 0 0 auto; align-self: center; }
