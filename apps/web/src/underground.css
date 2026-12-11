@@ -1440,3 +1440,70 @@ button.home-logo.is-visible { pointer-events: auto; }
   transform: scale(1.04) !important;
 }
 .j-subscribe-btn.partiful-rsvp-btn:disabled { opacity: 0.8; }
+
+/* Mobile: the stamp sheet runs down the left edge, small stamps. */
+@media (max-width: 768px) {
+  .page-tabs {
+    top: 0 !important;
+    bottom: 0;
+    left: 6px !important;
+    right: auto !important;
+    align-items: center;
+    justify-content: center !important;
+    padding: 0 !important;
+    transform: translateX(-6px);
+  }
+  .page-tabs.is-entered { transform: none; }
+  .page-tabs-row {
+    flex-direction: column;
+    max-height: calc(100vh - 24px);
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  .page-tab {
+    width: 52px !important;
+    padding: 5px 3px !important;
+  }
+  .page-tab-label { font-size: 0.34rem !important; letter-spacing: 0 !important; }
+  .is-paged .journey-sections { padding-left: 62px !important; }
+  .is-paged .j-section {
+    padding-top: calc(var(--sat) + 96px) !important;
+    padding-left: 10px !important;
+    padding-right: 14px !important;
+  }
+  .is-paged .home-first-view {
+    padding-top: calc(var(--sat) + 70px) !important;
+    padding-left: 62px !important;
+    padding-right: 10px !important;
+  }
+}
+@media (max-width: 768px) {
+  .is-paged .home-center { width: 100% !important; max-width: 100%; }
+  .home-next-date { font-size: clamp(0.8rem, 4.6vw, 1.3rem) !important; white-space: normal !important; }
+  .home-upcoming-date { font-size: clamp(0.7rem, 3.8vw, 1.05rem) !important; }
+}
+@media (max-width: 768px) {
+  .is-paged .j-outro { padding-left: 62px !important; padding-right: 10px !important; box-sizing: border-box; }
+}
+@media (max-width: 768px) {
+  /* Phones swipe the reel; the arrows just ate its width. */
+  .polaroid-reel-wrap { grid-template-columns: minmax(0, 1fr) !important; }
+  .polaroid-reel-wrap > .polaroid-reel-nav { display: none !important; }
+  .polaroid-reel-item { width: clamp(140px, 40vw, 200px) !important; }
+}
+@media (max-width: 768px) {
+  /* One content column right of the stamps: 62px in, 16px out, and the
+     logo and every centred block share its centre line. */
+  :root { --m-col-l: 62px; --m-col-r: 16px; }
+  .is-paged .journey-sections { padding-left: var(--m-col-l) !important; padding-right: 0 !important; }
+  .is-paged .j-section { padding-left: 0 !important; padding-right: var(--m-col-r) !important; }
+  .is-paged .home-first-view,
+  .is-paged .j-outro { padding-left: var(--m-col-l) !important; padding-right: var(--m-col-r) !important; }
+  .home-logo { left: calc(50% + (var(--m-col-l) - var(--m-col-r)) / 2) !important; }
+  .is-paged .j-section:has(.j-artist-grid) > .j-section-heading { width: fit-content !important; }
+  .is-paged .j-section > * { max-width: 100%; box-sizing: border-box; }
+}
+@media (max-width: 768px) {
+  .home-next-date { font-size: clamp(0.72rem, 3.9vw, 1.3rem) !important; }
+  .home-upcoming-date { font-size: clamp(0.66rem, 3.3vw, 1.05rem) !important; }
+}
