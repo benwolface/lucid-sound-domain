@@ -1976,3 +1976,14 @@ button.home-logo.is-visible { pointer-events: auto; }
 .j-program-side::before, .j-program-side::after { width: 14px; height: 14px; }
 .j-artist-card-bio::before, .j-domain-text::before, .j-program-side::before { border-top-left-radius: 12px; }
 .j-artist-card-bio::after, .j-domain-text::after, .j-program-side::after { border-bottom-right-radius: 12px; }
+
+/* Mobile: the About/Program panel sits centred on the first screen; the arrow comes after it. */
+@media (max-width: 768px) {
+  .j-first-screen {
+    min-height: calc(100dvh - var(--m-bar) + 170px) !important;
+    padding-top: calc(var(--sat) + 72px) !important;
+  }
+  #j-domain .j-domain-text,
+  #j-flow .j-program-side { margin-top: auto !important; margin-bottom: auto !important; }
+  .squiggle-gap { flex: 0 0 170px !important; min-height: 170px !important; }
+}
