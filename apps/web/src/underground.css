@@ -1312,3 +1312,52 @@ button.home-logo.is-visible { pointer-events: auto; }
   .photo-book-nav { width: 36px; height: 36px; font-size: 1.1rem; }
   .photo-book .polaroid.photo-book-page { width: 100%; }
 }
+
+/* Archive: slow sliding polaroid reel */
+.polaroid-reel {
+  overflow: hidden;
+  padding: 28px 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.is-paged .j-section > .polaroid-reel { max-width: none !important; }
+.polaroid-reel-track {
+  display: flex;
+  width: max-content;
+  animation: polaroid-reel-slide linear infinite;
+}
+.polaroid-reel:hover .polaroid-reel-track,
+.polaroid-reel:focus-within .polaroid-reel-track { animation-play-state: paused; }
+.polaroid-reel .polaroid.polaroid-reel-item {
+  position: relative;
+  left: auto; top: auto;
+  flex: 0 0 auto;
+  margin-right: clamp(18px, 2.4vw, 36px);
+  width: clamp(180px, 22vh, 260px);
+  transform: rotate(var(--tilt));
+  cursor: zoom-in;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  transition: transform 0.3s ease;
+}
+.polaroid-reel .polaroid.polaroid-reel-item:hover { transform: rotate(0deg) scale(1.04); }
+@keyframes polaroid-reel-slide {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .polaroid-reel { overflow-x: auto; }
+  .polaroid-reel-track { animation: none; }
+}
+
+/* Archive captions in the house mono, like the program slots */
+.j-archive-hint {
+  font-family: var(--type-mono) !important;
+  font-style: normal !important;
+  font-size: 0.72rem !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase;
+  color: var(--bone);
+  opacity: 0.75;
+}
