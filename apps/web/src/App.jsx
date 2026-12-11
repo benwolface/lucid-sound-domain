@@ -584,7 +584,7 @@ function Home({
                 {PORTAL_FINAL_ARRIVAL_LABEL} · Final Arrival
               </p>
               <p className="j-attend-note">
-                The listening domain will be sealed from 9:00-10:00 PM.<br />No late entry.
+                The listening domain will be sealed from <span style={{ whiteSpace: "nowrap" }}>9:00-10:00 PM.</span><br />No late entry.
               </p>
               <p className="j-attend-slot">
                 {artist1Name
