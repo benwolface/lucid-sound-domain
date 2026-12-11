@@ -1865,3 +1865,10 @@ button.home-logo.is-visible { pointer-events: auto; }
   .page-tab-label { position: relative; text-shadow: 0 0 6px rgba(11, 11, 11, 0.9); }
   .page-tab.is-active .page-tab-label { text-shadow: 0 0 6px rgba(233, 228, 216, 0.95); }
 }
+
+/* Gatherings: centre the capped section in wide windows; trust line on one line. */
+.is-paged[data-page="contribute"] #j-contribute { max-width: none !important; }
+@media (min-width: 769px) {
+  #j-contribute .j-section-copy { max-width: none !important; white-space: nowrap; }
+}
+#j-contribute .j-section-copy { text-wrap: balance; }
