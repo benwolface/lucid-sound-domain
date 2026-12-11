@@ -524,6 +524,7 @@ function Home({
                 </p>
               </div>
 
+              <SquiggleArrow />
               {/* Right: big image */}
               <div className="j-animate j-domain-image-wrap">
                 <ZoomableImage
@@ -565,6 +566,7 @@ function Home({
           {/* ── Flow ── */}
           <section id="j-flow" className="j-section" data-section="flow">
             <div className="j-program-cols">
+            <SquiggleArrow />
             <video
               className="j-animate j-program-video"
               src="/program-calendar.mp4"
@@ -999,6 +1001,29 @@ function MobileTimeline({ active, pageRef, navReady }) {
 function scatterRand(i, salt) {
   const x = Math.sin(i * 127.1 + salt * 311.7) * 43758.5453;
   return x - Math.floor(x);
+}
+
+// Hand-drawn arrow that loops its way down from the writing to the picture (phones only).
+function SquiggleArrow() {
+  return (
+    <svg
+      className="squiggle-arrow"
+      viewBox="0 0 120 260"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path
+        className="squiggle-arrow-line"
+        pathLength="1"
+        d="M60 4 C 96 18, 98 52, 66 58 C 34 64, 30 34, 54 34 C 82 34, 92 74, 58 96 C 26 118, 22 140, 52 146 C 84 152, 86 122, 64 122 C 38 122, 30 160, 62 182 C 88 200, 70 222, 60 248"
+      />
+      <path className="squiggle-arrow-head" pathLength="1" d="M46 234 L60 252 L74 234" />
+    </svg>
+  );
 }
 
 // Photos used around the site, also shown in the archive reel.
