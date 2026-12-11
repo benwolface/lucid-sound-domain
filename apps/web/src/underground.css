@@ -1672,3 +1672,9 @@ button.home-logo.is-visible { pointer-events: auto; }
   }
   #j-contribute > * { max-width: min(620px, calc(100vw - 2 * (clamp(16px, 2.4vw, 32px) + 88px + 40px))); }
 }
+
+/* Tab titles: larger, most of all on phones. */
+.page-tab-label { font-size: 0.7rem !important; }
+@media (max-width: 768px) {
+  .page-tab-label { font-size: 0.54rem !important; letter-spacing: 0 !important; line-height: 1.1; }
+}
