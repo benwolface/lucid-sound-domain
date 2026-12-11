@@ -1038,6 +1038,16 @@ function scatterRand(i, salt) {
   return x - Math.floor(x);
 }
 
+// Photos used around the site, also shown in the archive reel.
+const SITE_PHOTOS = [
+  "/bg-1-sky.jpg",
+  "/bg-2-disco.jpg",
+  "/bg-3-red.jpg",
+  "/soundsystem-boundary.jpg",
+  "/artist-statement.jpg",
+  "/trytab-movementlog.jpeg",
+].map((url) => ({ id: `site:${url}`, url, caption: null }));
+
 function ArchiveSection() {
   const [photos, setPhotos] = useState([]);
   const [videos, setVideos] = useState([]);
@@ -1045,12 +1055,22 @@ function ArchiveSection() {
   const [zoomVideo, setZoomVideo] = useState(null);
 
   useEffect(() => {
-    apiGetArchive()
-      .then(({ photos, videos }) => {
-        setPhotos(photos ?? []);
-        setVideos(videos ?? []);
-      })
-      .catch(() => {});
+    Promise.all([
+      apiGetArchive().catch(() => ({})),
+      apiGetSettings().catch(() => ({})),
+    ]).then(([archive, settings]) => {
+      const artistPhotos = [settings?.artist1PhotoUrl, settings?.artist2PhotoUrl]
+        .filter(Boolean)
+        .map((url) => ({ id: `artist:${url}`, url, caption: null }));
+      const seen = new Set();
+      const all = [...(archive?.photos ?? []), ...artistPhotos, ...SITE_PHOTOS].filter((ph) => {
+        if (seen.has(ph.url)) return false;
+        seen.add(ph.url);
+        return true;
+      });
+      setPhotos(all);
+      setVideos(archive?.videos ?? []);
+    });
   }, []);
 
   useEffect(() => {
@@ -1184,31 +1204,106 @@ function ArchiveSection() {
   );
 }
 
-// Archive: polaroids drifting slowly past in an endless strip. Hover pauses; tap to look closer.
+// Archive: polaroids drifting slowly past in an endless strip.
+// Drag/swipe or use ‹ › to slide through; hover pauses the drift; tap to look closer.
 function PolaroidReel({ photos, onPhotoClick }) {
-  // Repeat so the strip is always wider than the screen, then double it for a seamless loop.
   const base = [];
   while (base.length < Math.max(8, photos.length)) base.push(...photos);
   const strip = [...base, ...base];
-  const seconds = Math.max(40, base.length * 7);
+
+  const trackRef = useRef(null);
+  const st = useRef({ x: 0, target: null, paused: false, drag: null, moved: 0 });
+
+  useEffect(() => {
+    const reduce = prefersReducedMotion();
+    let raf;
+    let last = performance.now();
+    const tick = (now) => {
+      const dt = Math.min(64, now - last);
+      last = now;
+      const s = st.current;
+      const track = trackRef.current;
+      if (track) {
+        const half = track.scrollWidth / 2 || 1;
+        if (s.target != null) {
+          const diff = s.target - s.x;
+          s.x += diff * Math.min(1, dt / 120);
+          if (Math.abs(diff) < 0.5) { s.x = s.target; s.target = null; }
+        } else if (!s.paused && !s.drag && !reduce) {
+          s.x += dt * 0.03; // ~30px a second
+        }
+        // wrap seamlessly
+        if (s.x >= half) { s.x -= half; if (s.target != null) s.target -= half; }
+        if (s.x < 0) { s.x += half; if (s.target != null) s.target += half; }
+        track.style.transform = `translate3d(${-s.x}px,0,0)`;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  const step = (dir) => {
+    const s = st.current;
+    const card = trackRef.current?.firstElementChild;
+    const w = card ? card.getBoundingClientRect().width + parseFloat(getComputedStyle(card).marginRight || 0) : 260;
+    s.target = (s.target ?? s.x) + dir * w;
+  };
+
+  const onPointerDown = (e) => {
+    const s = st.current;
+    s.drag = { startX: e.clientX, startOffset: s.x, id: e.pointerId };
+    s.moved = 0;
+    s.target = null;
+  };
+  const onPointerMove = (e) => {
+    const s = st.current;
+    if (!s.drag) return;
+    const dx = e.clientX - s.drag.startX;
+    s.moved = Math.max(s.moved, Math.abs(dx));
+    if (s.moved > 6 && !e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
+    s.x = s.drag.startOffset - dx;
+  };
+  const endDrag = () => { st.current.drag = null; };
+
   return (
-    <div className="j-animate polaroid-reel" aria-label="archive photos">
-      <div className="polaroid-reel-track" style={{ animationDuration: `${seconds}s` }}>
-        {strip.map((ph, i) => (
-          <button
-            type="button"
-            key={`${ph.id}-${i}`}
-            className="polaroid polaroid-reel-item"
-            style={{ "--tilt": `${-4 + scatterRand(i % base.length, 3) * 8}deg` }}
-            onClick={() => onPhotoClick?.(ph)}
-            aria-hidden={i >= base.length ? "true" : undefined}
-            tabIndex={i >= base.length ? -1 : 0}
-          >
-            <img src={ph.url} alt={ph.caption || "archive photo"} draggable={false} />
-            {ph.caption && <span className="polaroid-caption">{ph.caption}</span>}
-          </button>
-        ))}
+    <div className="j-animate polaroid-reel-wrap">
+      <button type="button" className="photo-book-nav polaroid-reel-nav" onClick={() => step(-1)} aria-label="previous photos">‹</button>
+      <div
+        className="polaroid-reel"
+        aria-label="archive photos"
+        tabIndex={0}
+        onMouseEnter={() => { st.current.paused = true; }}
+        onMouseLeave={() => { st.current.paused = false; endDrag(); }}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowLeft") step(-1);
+          if (e.key === "ArrowRight") step(1);
+        }}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+      >
+        <div className="polaroid-reel-track" ref={trackRef}>
+          {strip.map((ph, i) => (
+            <button
+              type="button"
+              key={`${ph.id}-${i}`}
+              className="polaroid polaroid-reel-item"
+              style={{ "--tilt": `${-4 + scatterRand(i % base.length, 3) * 8}deg` }}
+              onClick={() => { if (st.current.moved < 6) onPhotoClick?.(ph); }}
+              aria-hidden={i >= base.length ? "true" : undefined}
+              tabIndex={i >= base.length ? -1 : 0}
+            >
+              <img src={ph.url} alt={ph.caption || "archive photo"} draggable={false} />
+              {ph.caption && <span className="polaroid-caption">{ph.caption}</span>}
+            </button>
+          ))}
+        </div>
       </div>
+      <button type="button" className="photo-book-nav polaroid-reel-nav" onClick={() => step(1)} aria-label="next photos">›</button>
     </div>
   );
 }

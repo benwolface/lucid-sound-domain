@@ -1361,3 +1361,18 @@ button.home-logo.is-visible { pointer-events: auto; }
   color: var(--bone);
   opacity: 0.75;
 }
+
+/* Reel is now driven by script (drag, arrows) — no CSS animation. */
+.polaroid-reel-track { animation: none !important; will-change: transform; }
+.polaroid-reel { cursor: grab; touch-action: pan-y; user-select: none; outline: none; min-width: 0; }
+.polaroid-reel:active { cursor: grabbing; }
+.polaroid-reel-wrap {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(6px, 1.4vw, 18px);
+}
+.is-paged .j-section > .polaroid-reel-wrap { max-width: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .polaroid-reel { overflow: hidden; }
+}
