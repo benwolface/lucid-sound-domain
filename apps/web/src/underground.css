@@ -1680,3 +1680,7 @@ button.home-logo.is-visible { pointer-events: auto; }
 }
 /* Gatherings: no heading, no full-screen stretch, so no big gap around it. */
 #j-contribute { min-height: 0 !important; }
+@media (max-width: 768px) {
+  /* Selectors: end after the bio with a little air, then the mark. */
+  .is-paged #j-contact { min-height: 0 !important; padding-bottom: 40px !important; justify-content: flex-start !important; }
+}
