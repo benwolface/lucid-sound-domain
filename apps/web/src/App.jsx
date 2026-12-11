@@ -522,9 +522,9 @@ function Home({
                     8:45pm. Voices low and phones away from 9-10pm.
                   </span>
                 </p>
+                <SquiggleArrow />
               </div>
 
-              <SquiggleArrow />
               {/* Right: big image */}
               <div className="j-animate j-domain-image-wrap">
                 <ZoomableImage
@@ -566,7 +566,6 @@ function Home({
           {/* ── Flow ── */}
           <section id="j-flow" className="j-section" data-section="flow">
             <div className="j-program-cols">
-            <SquiggleArrow />
             <video
               className="j-animate j-program-video"
               src="/program-calendar.mp4"
@@ -600,6 +599,7 @@ function Home({
               </p>
               <p className="j-attend-slot">10:30 PM · Release w/ Trytab</p>
             </div>
+            <SquiggleArrow />
             </div>
             </div>
           </section>
@@ -1005,9 +1005,27 @@ function scatterRand(i, salt) {
 
 // Hand-drawn arrow that loops its way down from the writing to the picture (phones only).
 function SquiggleArrow() {
+  const ref = useRef(null);
+  const [drawn, setDrawn] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || drawn) return undefined;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setDrawn(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.6 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [drawn]);
   return (
     <svg
-      className="squiggle-arrow"
+      ref={ref}
+      className={`squiggle-arrow${drawn ? " is-drawn" : ""}`}
       viewBox="0 0 120 260"
       aria-hidden="true"
       fill="none"
