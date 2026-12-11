@@ -1387,3 +1387,20 @@ button.home-logo.is-visible { pointer-events: auto; }
 }
 .guest-name { font-size: 1.25rem !important; }
 .j-artist-card-name { font-size: 1.7rem !important; }
+
+/* Subscribe: same ticket stub as RSVP, in yellow. */
+.j-subscribe-btn.partiful-rsvp-btn {
+  margin-top: 22px;
+  width: auto !important;
+  align-self: flex-start;
+  justify-self: start;
+  cursor: pointer;
+  color: #f2c94c !important;
+  border-color: rgba(242, 201, 76, 0.7) !important;
+}
+.j-subscribe-btn.partiful-rsvp-btn:hover:not(:disabled),
+.j-subscribe-btn.partiful-rsvp-btn:focus-visible {
+  background: rgba(242, 201, 76, 0.14) !important;
+  border-color: #f2c94c !important;
+}
+.j-subscribe-btn.partiful-rsvp-btn:disabled { opacity: 0.55; cursor: default; }
