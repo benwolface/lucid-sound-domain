@@ -1440,3 +1440,175 @@ button.home-logo.is-visible { pointer-events: auto; }
   transform: scale(1.04) !important;
 }
 .j-subscribe-btn.partiful-rsvp-btn:disabled { opacity: 0.8; }
+
+/* Mobile: the stamp sheet runs down the left edge, small stamps. */
+@media (max-width: 768px) {
+  .page-tabs {
+    top: 0 !important;
+    bottom: 0;
+    left: 6px !important;
+    right: auto !important;
+    align-items: center;
+    justify-content: center !important;
+    padding: 0 !important;
+    transform: translateX(-6px);
+  }
+  .page-tabs.is-entered { transform: none; }
+  .page-tabs-row {
+    flex-direction: column;
+    max-height: calc(100vh - 24px);
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  .page-tab {
+    width: 52px !important;
+    padding: 5px 3px !important;
+  }
+  .page-tab-label { font-size: 0.34rem !important; letter-spacing: 0 !important; }
+  .is-paged .journey-sections { padding-left: 62px !important; }
+  .is-paged .j-section {
+    padding-top: calc(var(--sat) + 96px) !important;
+    padding-left: 10px !important;
+    padding-right: 14px !important;
+  }
+  .is-paged .home-first-view {
+    padding-top: calc(var(--sat) + 70px) !important;
+    padding-left: 62px !important;
+    padding-right: 10px !important;
+  }
+}
+@media (max-width: 768px) {
+  .is-paged .home-center { width: 100% !important; max-width: 100%; }
+  .home-next-date { font-size: clamp(0.8rem, 4.6vw, 1.3rem) !important; white-space: normal !important; }
+  .home-upcoming-date { font-size: clamp(0.7rem, 3.8vw, 1.05rem) !important; }
+}
+@media (max-width: 768px) {
+  .is-paged .j-outro { padding-left: 62px !important; padding-right: 10px !important; box-sizing: border-box; }
+}
+@media (max-width: 768px) {
+  /* Phones swipe the reel; the arrows just ate its width. */
+  .polaroid-reel-wrap { grid-template-columns: minmax(0, 1fr) !important; }
+  .polaroid-reel-wrap > .polaroid-reel-nav { display: none !important; }
+  .polaroid-reel-item { width: clamp(140px, 40vw, 200px) !important; }
+}
+@media (max-width: 768px) {
+  /* One content column right of the stamps: 62px in, 16px out, and the
+     logo and every centred block share its centre line. */
+  :root { --m-col-l: 62px; --m-col-r: 16px; }
+  .is-paged .journey-sections { padding-left: var(--m-col-l) !important; padding-right: 0 !important; }
+  .is-paged .j-section { padding-left: 0 !important; padding-right: var(--m-col-r) !important; }
+  .is-paged .home-first-view,
+  .is-paged .j-outro { padding-left: var(--m-col-l) !important; padding-right: var(--m-col-r) !important; }
+  .home-logo { left: calc(50% + (var(--m-col-l) - var(--m-col-r)) / 2) !important; }
+  .is-paged .j-section:has(.j-artist-grid) > .j-section-heading { width: fit-content !important; }
+  .is-paged .j-section > * { max-width: 100%; box-sizing: border-box; }
+}
+@media (max-width: 768px) {
+  .home-next-date { font-size: clamp(0.72rem, 3.9vw, 1.3rem) !important; }
+  .home-upcoming-date { font-size: clamp(0.66rem, 3.3vw, 1.05rem) !important; }
+}
+
+/* Mobile, final: stamps along the bottom over a soft fade, full-width
+   content column, every page ends above the stamp bar. */
+@media (max-width: 768px) {
+  :root { --m-col-l: 16px; --m-col-r: 16px; --m-bar: calc(env(safe-area-inset-bottom, 0px) + 92px); }
+  .page-tabs {
+    top: auto !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    justify-content: center !important;
+    align-items: flex-end;
+    padding: 18px 8px calc(env(safe-area-inset-bottom, 0px) + 14px) !important;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.35) 70%, transparent);
+    transform: translateY(6px);
+  }
+  .page-tabs.is-entered { transform: none; }
+  .page-tabs-row { flex-direction: row !important; max-height: none; overflow: visible !important; }
+  .page-tab {
+    width: calc((100vw - 16px) / 6) !important;
+    max-width: 68px;
+    padding: 6px 4px !important;
+    opacity: 0.88;
+  }
+  .page-tab-label { font-size: 0.38rem !important; }
+  .home-logo { left: 50% !important; }
+  .is-paged .j-section { padding-bottom: calc(var(--m-bar) + 24px) !important; }
+  .is-paged .j-outro { padding-bottom: calc(var(--m-bar) + 16px) !important; }
+
+  /* Landing fits one screen: logo on top, bar on the bottom, the rest between. */
+  .is-paged .home-first-view {
+    height: 100dvh !important;
+    min-height: 0 !important;
+    padding-top: calc(var(--sat) + 64px) !important;
+    padding-bottom: var(--m-bar) !important;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+  .is-paged .home-center { gap: 0 !important; }
+  .home-regulation-title { font-size: clamp(1.4rem, 7.5vw, 2rem) !important; }
+}
+@media (max-width: 768px) {
+  /* Landing is one screen: no signoff to scroll to. */
+  /* Landing: signoff pinned just above the stamp bar, page still one screen. */
+  .home-page[data-page="home"] .page-signoff {
+    position: fixed !important;
+    left: 0; right: 0;
+    bottom: calc(var(--m-bar) + 4px);
+    padding: 0 !important;
+    margin: 0 !important;
+    z-index: 5;
+  }
+  .home-page[data-page="home"] .page-signoff-mark { width: 44px !important; height: 44px !important; }
+  .is-paged[data-page="home"] .home-first-view { padding-bottom: calc(var(--m-bar) + 84px) !important; }
+  /* Elsewhere the signoff ends clear of the stamp bar. */
+  .is-paged .page-signoff { padding-bottom: calc(var(--m-bar) + 16px) !important; }
+  .is-paged .j-section { padding-bottom: 24px !important; }
+}
+@media (max-width: 768px) {
+  /* About reads centred on phones. */
+  #j-domain { text-align: center !important; }
+  #j-domain > *, #j-domain p { text-align: center !important; margin-left: auto !important; margin-right: auto !important; }
+  #j-domain .j-section-heading { display: table !important; }
+}
+@media (max-width: 768px) { #j-domain .j-section-heading { width: fit-content !important; margin-left: auto !important; margin-right: auto !important; align-self: center !important; } }
+@media (max-width: 768px) {
+  /* Program first, calendar under it. */
+  .j-program-cols { display: flex !important; flex-direction: column !important; }
+  .j-program-cols > .j-program-side { order: 1; }
+  .j-program-cols > .j-program-video { order: 2; margin-top: 28px; max-width: 100% !important; width: 100% !important; }
+}
+@media (max-width: 768px) {
+  /* Landing signoff: one compact centred row (mark + words) above the bar. */
+  .home-page[data-page="home"] .page-signoff {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px;
+    text-align: center;
+  }
+  .home-page[data-page="home"] .page-signoff-mark { width: 30px !important; height: 30px !important; margin: 0 !important; }
+  .home-page[data-page="home"] .page-signoff-text { margin: 0 !important; font-size: 0.85rem !important; }
+  .is-paged[data-page="home"] .home-first-view {
+    padding-top: calc(var(--sat) + 52px) !important;
+    padding-bottom: calc(var(--m-bar) + 40px) !important;
+  }
+}
+@media (max-width: 768px) { .home-page[data-page="home"] .page-signoff { left: 0 !important; right: 0 !important; width: 100% !important; transform: none !important; } }
+@media (max-width: 768px) {
+  /* Program reads centred on phones. */
+  #j-flow .j-program-side, #j-flow .j-attend-schedule, #j-flow p { text-align: center !important; }
+  #j-flow .j-attend-note { padding-left: 0 !important; margin-left: auto !important; margin-right: auto !important; }
+  #j-flow .j-section-heading { display: block !important; width: fit-content !important; margin-left: auto !important; margin-right: auto !important; }
+}
+@media (max-width: 768px) {
+  /* Smaller remain-present mark on phones. */
+  .page-signoff-mark { width: 48px !important; height: auto !important; }
+  .page-signoff-text { font-size: 0.85rem !important; }
+}
+@media (max-width: 768px) {
+  /* Landing signoff: small mark stacked over the words. */
+  .home-page[data-page="home"] .page-signoff { flex-direction: column !important; gap: 4px !important; }
+  .is-paged[data-page="home"] .home-first-view { padding-bottom: calc(var(--m-bar) + 60px) !important; }
+}
