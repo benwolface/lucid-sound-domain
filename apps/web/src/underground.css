@@ -1426,3 +1426,17 @@ button.home-logo.is-visible { pointer-events: auto; }
 .j-artist-grid > .j-artist-card .j-artist-card-name,
 .j-artist-grid > .j-artist-card .j-artist-card-bio,
 .j-artist-grid > .j-artist-card .j-artist-card-bio p { text-align: center !important; }
+
+/* Join button: red ticket, level, no tilt. */
+.j-subscribe-btn.partiful-rsvp-btn {
+  transform: none !important;
+  color: var(--stamp) !important;
+  border-color: var(--stamp) !important;
+}
+.j-subscribe-btn.partiful-rsvp-btn:hover:not(:disabled),
+.j-subscribe-btn.partiful-rsvp-btn:focus-visible {
+  background: rgba(255, 61, 31, 0.14) !important;
+  border-color: var(--stamp) !important;
+  transform: scale(1.04) !important;
+}
+.j-subscribe-btn.partiful-rsvp-btn:disabled { opacity: 0.8; }
