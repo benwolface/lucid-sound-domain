@@ -1437,7 +1437,7 @@ function SubscribeForm({ onSubscribed }) {
   return (
     <form className="j-animate j-subscribe" onSubmit={handleSubmit}>
       <p className="j-section-copy" style={{ marginTop: 28 }}>
-        If you&apos;d like to hear about future events and shows.
+        If you&apos;d like to share this experience with a friend, invite them next time! To hear from us,
       </p>
       <input
         className="j-subscribe-input"
