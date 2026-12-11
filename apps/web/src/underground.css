@@ -1596,3 +1596,9 @@ button.home-logo.is-visible { pointer-events: auto; }
   }
 }
 @media (max-width: 768px) { .home-page[data-page="home"] .page-signoff { left: 0 !important; right: 0 !important; width: 100% !important; transform: none !important; } }
+@media (max-width: 768px) {
+  /* Program reads centred on phones. */
+  #j-flow .j-program-side, #j-flow .j-attend-schedule, #j-flow p { text-align: center !important; }
+  #j-flow .j-attend-note { padding-left: 0 !important; margin-left: auto !important; margin-right: auto !important; }
+  #j-flow .j-section-heading { display: block !important; width: fit-content !important; margin-left: auto !important; margin-right: auto !important; }
+}
