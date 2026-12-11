@@ -1555,3 +1555,10 @@ button.home-logo.is-visible { pointer-events: auto; }
   .is-paged .page-signoff { padding-bottom: calc(var(--m-bar) + 16px) !important; }
   .is-paged .j-section { padding-bottom: 24px !important; }
 }
+@media (max-width: 768px) {
+  /* About reads centred on phones. */
+  #j-domain { text-align: center !important; }
+  #j-domain > *, #j-domain p { text-align: center !important; margin-left: auto !important; margin-right: auto !important; }
+  #j-domain .j-section-heading { display: table !important; }
+}
+@media (max-width: 768px) { #j-domain .j-section-heading { width: fit-content !important; margin-left: auto !important; margin-right: auto !important; align-self: center !important; } }
