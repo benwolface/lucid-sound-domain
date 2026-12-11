@@ -215,7 +215,7 @@ const JOURNEY_SECTIONS = [
   { id: "flow", label: "Program" },
   { id: "contact", label: "Selectors" },
   { id: "archive", label: "Archive" },
-  { id: "contribute", label: "Establish Connection" },
+  { id: "contribute", label: "Gatherings" },
 ];
 
 function Home({
@@ -640,7 +640,7 @@ function Home({
             className="j-section"
             data-section="contribute"
           >
-            <h2 className="j-animate j-section-heading">Establish Connection</h2>
+            <h2 className="j-animate j-section-heading">Gatherings</h2>
             <p className="j-animate j-section-copy">
               The Lucid Sound Domain is built on the trust of the people who
               gather within it.
@@ -1389,8 +1389,7 @@ function SubscribeForm({ onSubscribed }) {
   return (
     <form className="j-animate j-subscribe" onSubmit={handleSubmit}>
       <p className="j-section-copy" style={{ marginTop: 28 }}>
-        If you&apos;d like to hear about future events and shows, add your
-        email.
+        If you&apos;d like to hear about future events and shows.
       </p>
       <input
         className="j-subscribe-input"
