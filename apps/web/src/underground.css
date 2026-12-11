@@ -1976,3 +1976,67 @@ button.home-logo.is-visible { pointer-events: auto; }
 .j-program-side::before, .j-program-side::after { width: 14px; height: 14px; }
 .j-artist-card-bio::before, .j-domain-text::before, .j-program-side::before { border-top-left-radius: 12px; }
 .j-artist-card-bio::after, .j-domain-text::after, .j-program-side::after { border-bottom-right-radius: 12px; }
+
+/* Mobile: the About/Program panel sits centred on the first screen; the arrow comes after it. */
+@media (max-width: 768px) {
+  .j-first-screen {
+    min-height: calc(100dvh - var(--m-bar) + 170px) !important;
+    padding-top: calc(var(--sat) + 72px) !important;
+  }
+  #j-domain .j-domain-text,
+  #j-flow .j-program-side { margin-top: auto !important; margin-bottom: auto !important; }
+  .squiggle-gap { flex: 0 0 170px !important; min-height: 170px !important; }
+}
+
+/* Mobile panels: real top/bottom padding (beats the earlier #id zeroing). */
+@media (max-width: 768px) {
+  #j-domain .j-domain-text,
+  #j-flow .j-program-side { padding: 28px 20px 30px !important; }
+}
+
+/* Mobile: the arrow lives in the gap between the panel and the stamp bar;
+   equal free space above the panel and around the arrow. */
+@media (max-width: 768px) {
+  .j-first-screen { min-height: calc(100dvh - var(--m-bar)) !important; }
+  #j-domain .j-domain-text,
+  #j-flow .j-program-side { margin-top: auto !important; margin-bottom: 0 !important; }
+  .squiggle-gap { flex: 1 0 120px !important; min-height: 120px !important; }
+}
+@media (max-width: 768px) {
+  .j-first-screen::before { content: ""; flex: 1 1 0; }
+  #j-domain .j-domain-text,
+  #j-flow .j-program-side { margin-top: 0 !important; }
+  .squiggle-gap { flex: 2 0 120px !important; }
+}
+
+/* Gatherings: everything on one centre line, image close to the copy,
+   shorter email rule. */
+#j-contribute { align-items: center !important; text-align: center !important; }
+#j-contribute > * { margin-inline: auto !important; }
+#j-contribute .j-artist-statement-wrap { margin-bottom: 20px !important; }
+#j-contribute .j-section-copy { margin-top: 0 !important; }
+#j-contribute .j-subscribe,
+#j-contribute .j-subscribe form { display: flex; flex-direction: column; align-items: center; }
+#j-contribute .j-subscribe input[type="email"],
+#j-contribute .j-subscribe input { width: min(100%, 260px) !important; max-width: 260px !important; text-align: center; margin-inline: auto !important; }
+
+/* Subscribe: one underlined line with an enter arrow on the right, no button. */
+.j-subscribe-row {
+  position: relative;
+  width: min(100%, 260px);
+  margin: 0 auto;
+}
+#j-contribute .j-subscribe-row .j-subscribe-input {
+  width: 100% !important; max-width: none !important;
+  padding-right: 32px !important; padding-left: 32px !important;
+  box-sizing: border-box;
+}
+.j-subscribe-arrow {
+  position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+  background: none; border: 0; padding: 4px 2px; cursor: pointer;
+  color: var(--stamp); font: 400 1.25rem/1 var(--type-mono);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.j-subscribe-arrow:disabled { opacity: 0.35; cursor: default; }
+.j-subscribe-arrow:not(:disabled):hover { transform: translate(3px, -50%); }
+#j-contribute .j-subscribe-row { width: min(100%, 260px) !important; max-width: 260px !important; flex: 0 0 auto; align-self: center; }

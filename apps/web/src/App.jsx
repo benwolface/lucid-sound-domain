@@ -660,9 +660,6 @@ function Home({
                 alt="Artist statement"
                 className="j-artist-statement-image"
               />
-              <p className="j-image-subcaption j-artist-subcaption">
-                questions to consider within the domain
-              </p>
             </div>
             <p className="j-animate j-section-copy">
               The Lucid Sound Domain is built on the trust of the people who
@@ -1448,23 +1445,24 @@ function SubscribeForm({ onSubscribed }) {
       <p className="j-section-copy" style={{ marginTop: 28 }}>
         If you&apos;d like to share this experience with a friend, invite them next time! To hear from us,
       </p>
-      <input
-        className="j-subscribe-input"
-        type="email"
-        placeholder="email address"
-        autoComplete="email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-      />
-      <button
-        type="submit"
-        className="partiful-rsvp-btn j-subscribe-btn"
-        disabled={!canSubmit}
-      >
-        <span className="partiful-rsvp-text">
-          {status === "sending" ? "sending" : "join"}
-        </span>
-      </button>
+      <div className="j-subscribe-row">
+        <input
+          className="j-subscribe-input"
+          type="email"
+          placeholder="email address"
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <button
+          type="submit"
+          className="j-subscribe-arrow"
+          disabled={!canSubmit}
+          aria-label={status === "sending" ? "sending" : "join the list"}
+        >
+          {status === "sending" ? "…" : "→"}
+        </button>
+      </div>
       {status === "error" && (
         <p className="j-subscribe-error">
           the portal flickered. try once more.
