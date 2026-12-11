@@ -1236,10 +1236,10 @@ body { font-weight: 300; }
 .home-center > .home-upcoming-item,
 .home-center > .home-upcoming-date {
   opacity: 0;
-  transition: opacity 1.4s ease 2.2s, transform 1.4s ease 2.2s !important;
+  transition: opacity 2s ease 4s, transform 2s ease 4s !important;
 }
 .home-center > .home-upcoming-item + .home-upcoming-item {
-  transition-delay: 2.6s, 2.6s !important;
+  transition-delay: 4.8s, 4.8s !important;
 }
 .home-first-view.is-entered .home-center > .home-upcoming-item,
 .home-first-view.is-entered .home-center > .home-upcoming-date { opacity: 0.6; }
