@@ -1684,3 +1684,16 @@ button.home-logo.is-visible { pointer-events: auto; }
   /* Selectors: end after the bio with a little air, then the mark. */
   .is-paged #j-contact { min-height: 0 !important; padding-bottom: 40px !important; justify-content: flex-start !important; }
 }
+
+/* Gatherings: questions image on top, then the copy and form; no stretch. */
+.is-paged[data-page="contribute"] #j-contribute {
+  min-height: 0 !important;
+  justify-content: flex-start !important;
+  padding-bottom: 40px !important;
+}
+#j-contribute .j-artist-statement-wrap { width: min(460px, 100%); margin: 0 auto 32px !important; }
+#j-contribute .j-artist-statement-image { width: 100%; height: auto; display: block; }
+.is-paged[data-page="contribute"] .j-outro { min-height: 0 !important; padding-top: 0 !important; }
+@media (max-width: 768px) { .is-paged[data-page="contribute"] .j-outro { display: none !important; } }
+@media (max-width: 768px) { .is-paged[data-page="contribute"] .page-signoff { padding-bottom: calc(var(--m-bar) + 16px) !important; } }
+.is-paged[data-page="contribute"] .page-signoff { margin-top: 0 !important; }
