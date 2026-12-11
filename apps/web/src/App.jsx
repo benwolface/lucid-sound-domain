@@ -1407,7 +1407,7 @@ function SubscribeForm({ onSubscribed }) {
         disabled={!canSubmit}
       >
         <span className="partiful-rsvp-text">
-          {status === "sending" ? "sending" : "subscribe"}
+          {status === "sending" ? "sending" : "join"}
         </span>
       </button>
       {status === "error" && (
