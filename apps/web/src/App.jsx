@@ -646,18 +646,6 @@ function Home({
               The Lucid Sound Domain is built on the trust of the people who
               gather within it.
             </p>
-            <p className="j-animate j-section-copy" style={{ marginTop: 20 }}>
-              If you&apos;d like to participate in Lucid through sound, food,
-              documentation, or in any other way, please reach out to me.
-            </p>
-            <p className="j-animate j-section-copy" style={{ marginTop: 20 }}>
-              <a
-                className="j-inline-link"
-                href="mailto:portal@lucidsounddomain.com"
-              >
-                portal@lucidsounddomain.com
-              </a>
-            </p>
             <SubscribeForm onSubscribed={onSubscribed} />
             {referralCode && (
               <>
@@ -1353,9 +1341,7 @@ function PowerIcon() {
 
 // ── Subscribe: the one way to join the community list ──
 function SubscribeForm({ onSubscribed }) {
-  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [referrer, setReferrer] = useState("");
   const [inboundRefName, setInboundRefName] = useState(null);
   const [status, setStatus] = useState("idle"); // idle | sending | joined | already | error
 
@@ -1371,7 +1357,7 @@ function SubscribeForm({ onSubscribed }) {
   }, []);
 
   const canSubmit =
-    name.trim().length > 0 && isEmailValid(email) && status !== "sending";
+    isEmailValid(email) && status !== "sending";
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -1379,9 +1365,10 @@ function SubscribeForm({ onSubscribed }) {
     setStatus("sending");
     try {
       const { referralCode, status: joinStatus } = await apiJoinWaitlist({
-        name: name.trim(),
+        // The list still keys on a name; the email's local part stands in.
+        name: email.trim().split("@")[0],
         contact: email.trim(),
-        referredBy: inboundRefName || referrer.trim() || undefined,
+        referredBy: inboundRefName || undefined,
       });
       if (referralCode) onSubscribed(referralCode);
       setStatus(joinStatus === "joined" ? "joined" : "already");
@@ -1403,16 +1390,9 @@ function SubscribeForm({ onSubscribed }) {
   return (
     <form className="j-animate j-subscribe" onSubmit={handleSubmit}>
       <p className="j-section-copy" style={{ marginTop: 28 }}>
-        Add your email to hear about future shows.
+        If you&apos;d like to hear about future events and shows, add your
+        email.
       </p>
-      <input
-        className="j-subscribe-input"
-        type="text"
-        placeholder="your name"
-        autoComplete="name"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-      />
       <input
         className="j-subscribe-input"
         type="email"
@@ -1421,19 +1401,14 @@ function SubscribeForm({ onSubscribed }) {
         value={email}
         onChange={(e) => setEmail(e.target.value)}
       />
-      {!inboundRefName && (
-        <input
-          className="j-subscribe-input"
-          type="text"
-          placeholder="who brought you here? (optional)"
-          autoComplete="off"
-          value={referrer}
-          onChange={(e) => setReferrer(e.target.value)}
-        />
-      )}
-      <button type="submit" className="j-invite-power" disabled={!canSubmit}>
-        <PowerIcon />
-        <span>{status === "sending" ? "sending" : "subscribe"}</span>
+      <button
+        type="submit"
+        className="partiful-rsvp-btn j-subscribe-btn"
+        disabled={!canSubmit}
+      >
+        <span className="partiful-rsvp-text">
+          {status === "sending" ? "sending" : "join"}
+        </span>
       </button>
       {status === "error" && (
         <p className="j-subscribe-error">
