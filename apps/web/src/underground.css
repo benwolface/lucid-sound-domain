@@ -1961,3 +1961,18 @@ button.home-logo.is-visible { pointer-events: auto; }
   .j-program-video { order: 2; width: min(100%, 360px) !important; height: auto !important; max-height: none !important; justify-self: center; margin: 0 !important; }
 }
 @media (max-width: 768px) { .j-program-video { max-width: 72vw !important; height: auto !important; margin-inline: auto; } }
+
+/* Softer frosted panels: lighter tint, rounded corners, rounded red ticks. */
+.j-artist-card-bio,
+.j-domain-text,
+.j-program-side {
+  background: linear-gradient(180deg, rgba(20, 20, 20, 0.42), rgba(10, 10, 10, 0.56)) !important;
+  border-radius: 12px !important;
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+}
+.j-artist-card-bio::before, .j-artist-card-bio::after,
+.j-domain-text::before, .j-domain-text::after,
+.j-program-side::before, .j-program-side::after { width: 14px; height: 14px; }
+.j-artist-card-bio::before, .j-domain-text::before, .j-program-side::before { border-top-left-radius: 12px; }
+.j-artist-card-bio::after, .j-domain-text::after, .j-program-side::after { border-bottom-right-radius: 12px; }
