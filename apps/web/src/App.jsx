@@ -244,6 +244,15 @@ function Home({
   const [contentReady, setContentReady] = useState(false);
   const [navReady, setNavReady] = useState(false);
   const pageRef = useRef(null);
+  // Calendar matches the Program panel's height (no cropping): publish it as a CSS var.
+  useEffect(() => {
+    const side = document.querySelector(".j-program-side");
+    const cols = document.querySelector(".j-program-cols");
+    if (!side || !cols || typeof ResizeObserver === "undefined") return undefined;
+    const ro = new ResizeObserver(() => cols.style.setProperty("--prog-h", `${side.offsetHeight}px`));
+    ro.observe(side);
+    return () => ro.disconnect();
+  }, []);
   const intersecting = useRef(new Set());
   const activeRef = useRef("home");
   const logoVisibleRef = useRef(true);
