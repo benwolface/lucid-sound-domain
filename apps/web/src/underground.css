@@ -1987,3 +1987,9 @@ button.home-logo.is-visible { pointer-events: auto; }
   #j-flow .j-program-side { margin-top: auto !important; margin-bottom: auto !important; }
   .squiggle-gap { flex: 0 0 170px !important; min-height: 170px !important; }
 }
+
+/* Mobile panels: real top/bottom padding (beats the earlier #id zeroing). */
+@media (max-width: 768px) {
+  #j-domain .j-domain-text,
+  #j-flow .j-program-side { padding: 28px 20px 30px !important; }
+}
