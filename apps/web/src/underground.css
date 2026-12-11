@@ -1507,3 +1507,51 @@ button.home-logo.is-visible { pointer-events: auto; }
   .home-next-date { font-size: clamp(0.72rem, 3.9vw, 1.3rem) !important; }
   .home-upcoming-date { font-size: clamp(0.66rem, 3.3vw, 1.05rem) !important; }
 }
+
+/* Mobile, final: stamps along the bottom over a soft fade, full-width
+   content column, every page ends above the stamp bar. */
+@media (max-width: 768px) {
+  :root { --m-col-l: 16px; --m-col-r: 16px; --m-bar: calc(env(safe-area-inset-bottom, 0px) + 92px); }
+  .page-tabs {
+    top: auto !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    justify-content: center !important;
+    align-items: flex-end;
+    padding: 18px 8px calc(env(safe-area-inset-bottom, 0px) + 14px) !important;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.35) 70%, transparent);
+    transform: translateY(6px);
+  }
+  .page-tabs.is-entered { transform: none; }
+  .page-tabs-row { flex-direction: row !important; max-height: none; overflow: visible !important; }
+  .page-tab {
+    width: calc((100vw - 16px) / 6) !important;
+    max-width: 68px;
+    padding: 6px 4px !important;
+    opacity: 0.88;
+  }
+  .page-tab-label { font-size: 0.38rem !important; }
+  .home-logo { left: 50% !important; }
+  .is-paged .j-section { padding-bottom: calc(var(--m-bar) + 24px) !important; }
+  .is-paged .j-outro { padding-bottom: calc(var(--m-bar) + 16px) !important; }
+
+  /* Landing fits one screen: logo on top, bar on the bottom, the rest between. */
+  .is-paged .home-first-view {
+    height: 100dvh !important;
+    min-height: 0 !important;
+    padding-top: calc(var(--sat) + 64px) !important;
+    padding-bottom: var(--m-bar) !important;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+  .is-paged .home-center { gap: 0 !important; }
+  .home-regulation-title { font-size: clamp(1.4rem, 7.5vw, 2rem) !important; }
+}
+@media (max-width: 768px) {
+  /* Landing is one screen: no signoff to scroll to. */
+  .home-page[data-page="home"] .page-signoff { display: none !important; }
+  /* Elsewhere the signoff ends clear of the stamp bar. */
+  .is-paged .page-signoff { padding-bottom: calc(var(--m-bar) + 16px) !important; }
+  .is-paged .j-section { padding-bottom: 24px !important; }
+}
