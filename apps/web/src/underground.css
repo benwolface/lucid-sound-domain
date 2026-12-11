@@ -1550,7 +1550,17 @@ button.home-logo.is-visible { pointer-events: auto; }
 }
 @media (max-width: 768px) {
   /* Landing is one screen: no signoff to scroll to. */
-  .home-page[data-page="home"] .page-signoff { display: none !important; }
+  /* Landing: signoff pinned just above the stamp bar, page still one screen. */
+  .home-page[data-page="home"] .page-signoff {
+    position: fixed !important;
+    left: 0; right: 0;
+    bottom: calc(var(--m-bar) + 4px);
+    padding: 0 !important;
+    margin: 0 !important;
+    z-index: 5;
+  }
+  .home-page[data-page="home"] .page-signoff-mark { width: 44px !important; height: 44px !important; }
+  .is-paged[data-page="home"] .home-first-view { padding-bottom: calc(var(--m-bar) + 84px) !important; }
   /* Elsewhere the signoff ends clear of the stamp bar. */
   .is-paged .page-signoff { padding-bottom: calc(var(--m-bar) + 16px) !important; }
   .is-paged .j-section { padding-bottom: 24px !important; }
@@ -1568,3 +1578,21 @@ button.home-logo.is-visible { pointer-events: auto; }
   .j-program-cols > .j-program-side { order: 1; }
   .j-program-cols > .j-program-video { order: 2; margin-top: 28px; max-width: 100% !important; width: 100% !important; }
 }
+@media (max-width: 768px) {
+  /* Landing signoff: one compact centred row (mark + words) above the bar. */
+  .home-page[data-page="home"] .page-signoff {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px;
+    text-align: center;
+  }
+  .home-page[data-page="home"] .page-signoff-mark { width: 30px !important; height: 30px !important; margin: 0 !important; }
+  .home-page[data-page="home"] .page-signoff-text { margin: 0 !important; font-size: 0.85rem !important; }
+  .is-paged[data-page="home"] .home-first-view {
+    padding-top: calc(var(--sat) + 52px) !important;
+    padding-bottom: calc(var(--m-bar) + 40px) !important;
+  }
+}
+@media (max-width: 768px) { .home-page[data-page="home"] .page-signoff { left: 0 !important; right: 0 !important; width: 100% !important; transform: none !important; } }
