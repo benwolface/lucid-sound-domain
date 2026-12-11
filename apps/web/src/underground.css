@@ -1727,3 +1727,29 @@ button.home-logo.is-visible { pointer-events: auto; }
   }
 }
 @media (max-width: 768px) { #j-flow .j-program-cols > .j-program-video { margin-top: 64px !important; } #j-domain .j-domain-image-wrap { margin-top: 64px !important; } }
+
+/* Looping arrow from the writing down to the picture: phones only. */
+.squiggle-arrow { display: none; }
+@media (max-width: 768px) {
+  .squiggle-arrow {
+    display: block;
+    width: 84px;
+    height: auto;
+    margin: 8px auto 0;
+    color: var(--bone);
+    opacity: 0.8;
+  }
+  #j-flow .j-program-cols > .squiggle-arrow { order: 2; }
+  #j-flow .j-program-cols > .j-program-video { order: 3; margin-top: 16px !important; }
+  #j-domain .j-domain-image-wrap { margin-top: 16px !important; }
+  .squiggle-arrow-line, .squiggle-arrow-head {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: squiggle-draw 2.4s ease-in-out 0.4s forwards;
+  }
+  .squiggle-arrow-head { animation-delay: 2.6s; animation-duration: 0.4s; }
+}
+@keyframes squiggle-draw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .squiggle-arrow-line, .squiggle-arrow-head { animation: none; stroke-dashoffset: 0; }
+}
