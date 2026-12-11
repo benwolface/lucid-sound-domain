@@ -1942,16 +1942,22 @@ button.home-logo.is-visible { pointer-events: auto; }
 /* Panels grow to hold their full-size heading. */
 .j-program-side, .j-domain-text { min-width: min-content; }
 
-/* Calendar and Program panel: two equal columns, same height, even edges. */
-@media (min-width: 769px) {
+/* Calendar and Program panel: side by side, calendar sized to the panel's
+   height (--prog-h, set in App.jsx) so edges are even and nothing is cropped. */
+@media (min-width: 1280px) {
   .j-program-cols {
-    grid-template-columns: minmax(0, 1fr) minmax(min-content, 1fr) !important; align-items: stretch !important;
-    width: min(100%, 800px) !important; max-width: 800px !important; margin-inline: auto !important;
+    grid-template-columns: auto auto !important; justify-content: center !important;
+    align-items: start !important; width: auto !important; max-width: none !important;
   }
   .j-program-video {
-    width: 100% !important; height: 100% !important; max-width: none !important; max-height: none !important;
-    object-fit: cover; align-self: stretch !important; margin: 0 !important;
+    height: var(--prog-h, 480px) !important; width: calc(var(--prog-h, 480px) * 0.8) !important;
+    max-width: none !important; max-height: none !important; object-fit: contain; margin: 0 !important;
   }
-  .j-program-side { min-width: 0; }
+}
+/* Narrower desktops: stack, panel first, calendar under it. */
+@media (min-width: 769px) and (max-width: 1279px) {
+  .j-program-cols { grid-template-columns: minmax(0, 460px) !important; justify-content: center !important; width: 100% !important; max-width: none !important; }
+  .j-program-cols > .j-first-screen { order: 1; }
+  .j-program-video { order: 2; width: min(100%, 360px) !important; height: auto !important; max-height: none !important; justify-self: center; margin: 0 !important; }
 }
 @media (max-width: 768px) { .j-program-video { max-width: 72vw !important; height: auto !important; margin-inline: auto; } }
