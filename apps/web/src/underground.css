@@ -1602,3 +1602,8 @@ button.home-logo.is-visible { pointer-events: auto; }
   #j-flow .j-attend-note { padding-left: 0 !important; margin-left: auto !important; margin-right: auto !important; }
   #j-flow .j-section-heading { display: block !important; width: fit-content !important; margin-left: auto !important; margin-right: auto !important; }
 }
+@media (max-width: 768px) {
+  /* Smaller remain-present mark on phones. */
+  .page-signoff-mark { width: 48px !important; height: auto !important; }
+  .page-signoff-text { font-size: 0.85rem !important; }
+}
