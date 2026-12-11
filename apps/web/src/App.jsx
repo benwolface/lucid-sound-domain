@@ -1080,7 +1080,7 @@ function ArchiveSection() {
           <p className="j-animate j-archive-hint">
             moments preserved from previous portals
           </p>
-          <PhotoBook photos={photos} onPhotoClick={setZoomPhoto} />
+          <PolaroidReel photos={photos} onPhotoClick={setZoomPhoto} />
         </>
       )}
       {videos.length > 0 && (
@@ -1184,60 +1184,31 @@ function ArchiveSection() {
   );
 }
 
-// Archive as a photo book: a spread of polaroids, flipped with ‹ ›, arrow keys or a swipe.
-function PhotoBook({ photos, onPhotoClick }) {
-  const [perPage, setPerPage] = useState(() =>
-    typeof window !== "undefined" && window.matchMedia("(max-width: 768px)").matches ? 1 : 2,
-  );
-  const [page, setPage] = useState(0);
-  const touchX = useRef(null);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 768px)");
-    const sync = () => setPerPage(mq.matches ? 1 : 2);
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, []);
-
-  const pages = Math.max(1, Math.ceil(photos.length / perPage));
-  const current = Math.min(page, pages - 1);
-  const go = (d) => setPage((p) => Math.max(0, Math.min(pages - 1, Math.min(p, pages - 1) + d)));
-  const spread = photos.slice(current * perPage, current * perPage + perPage);
-
+// Archive: polaroids drifting slowly past in an endless strip. Hover pauses; tap to look closer.
+function PolaroidReel({ photos, onPhotoClick }) {
+  // Repeat so the strip is always wider than the screen, then double it for a seamless loop.
+  const base = [];
+  while (base.length < Math.max(8, photos.length)) base.push(...photos);
+  const strip = [...base, ...base];
+  const seconds = Math.max(40, base.length * 7);
   return (
-    <div
-      className="j-animate photo-book"
-      tabIndex={0}
-      aria-label="archive photo book"
-      onKeyDown={(e) => {
-        if (e.key === "ArrowLeft") go(-1);
-        if (e.key === "ArrowRight") go(1);
-      }}
-      onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }}
-      onTouchEnd={(e) => {
-        if (touchX.current == null) return;
-        const dx = e.changedTouches[0].clientX - touchX.current;
-        touchX.current = null;
-        if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
-      }}
-    >
-      <button type="button" className="photo-book-nav" onClick={() => go(-1)} disabled={current === 0} aria-label="previous page">‹</button>
-      <div className="photo-book-spread" key={current}>
-        {spread.map((ph, i) => (
+    <div className="j-animate polaroid-reel" aria-label="archive photos">
+      <div className="polaroid-reel-track" style={{ animationDuration: `${seconds}s` }}>
+        {strip.map((ph, i) => (
           <button
             type="button"
-            key={ph.id}
-            className="polaroid photo-book-page"
-            style={{ "--tilt": `${(i % 2 ? 1 : -1) * (1 + scatterRand(current * perPage + i, 3) * 2)}deg` }}
+            key={`${ph.id}-${i}`}
+            className="polaroid polaroid-reel-item"
+            style={{ "--tilt": `${-4 + scatterRand(i % base.length, 3) * 8}deg` }}
             onClick={() => onPhotoClick?.(ph)}
+            aria-hidden={i >= base.length ? "true" : undefined}
+            tabIndex={i >= base.length ? -1 : 0}
           >
             <img src={ph.url} alt={ph.caption || "archive photo"} draggable={false} />
             {ph.caption && <span className="polaroid-caption">{ph.caption}</span>}
           </button>
         ))}
       </div>
-      <button type="button" className="photo-book-nav" onClick={() => go(1)} disabled={current >= pages - 1} aria-label="next page">›</button>
-      <p className="photo-book-count">{current + 1} / {pages}</p>
     </div>
   );
 }
