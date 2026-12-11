@@ -1938,3 +1938,12 @@ button.home-logo.is-visible { pointer-events: auto; }
 .home-first-view .home-center > .home-upcoming-date { transition-delay: 5.4s !important; transition-duration: 2.2s, 2.2s !important; }
 .home-first-view .home-center > .home-upcoming-item + .home-upcoming-item { transition-delay: 6.2s !important; }
 .home-first-view .home-center > .home-ig-link { transition-delay: 7s !important; transition-duration: 2s, 2s !important; }
+
+/* Panel headings shrink to fit inside the frosted box. */
+.j-program-side, .j-domain-text { container-type: inline-size; }
+.j-program-side > .j-section-heading,
+.j-domain-text > .j-section-heading { font-size: min(3.2rem, 11.5cqi) !important; max-width: 100%; }
+
+/* Smaller calendar. */
+.j-program-video { max-width: 270px !important; height: auto !important; justify-self: center; align-self: center; margin-inline: auto; }
+@media (max-width: 768px) { .j-program-video { max-width: 72vw !important; } }
