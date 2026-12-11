@@ -1812,3 +1812,25 @@ button.home-logo.is-visible { pointer-events: auto; }
   #j-domain .j-domain-image-wrap { margin-top: 0 !important; }
 }
 @media (max-width: 768px) { #j-domain .j-domain-cols, #j-flow .j-program-cols { gap: 0 !important; row-gap: 0 !important; } #j-domain .j-domain-image-wrap { order: 2 !important; } }
+
+/* Selectors bio: dark backing so it reads over the night photo. */
+.j-artist-card-bio {
+  background: rgba(8, 8, 8, 0.72) !important;
+  padding: 14px 16px !important;
+  border-radius: 4px;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.j-artist-card-bio, .j-artist-card-bio p {
+  color: #f2ede4 !important;
+  font-size: 1.1rem !important;
+  line-height: 1.5 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+.j-artist-card-bio, .j-artist-card-bio p {
+  font-family: "Fraunces", Georgia, serif !important;
+  font-weight: 400 !important;
+  font-size: 1rem !important;
+  line-height: 1.6 !important;
+  font-variation-settings: "SOFT" 50, "opsz" 14;
+}
