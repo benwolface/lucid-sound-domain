@@ -1872,3 +1872,26 @@ button.home-logo.is-visible { pointer-events: auto; }
   #j-contribute .j-section-copy { max-width: none !important; white-space: nowrap; }
 }
 #j-contribute .j-section-copy { text-wrap: balance; }
+
+/* Selectors bio: frosted glass panel with a hairline frame. */
+.j-artist-card-bio {
+  position: relative;
+  background: linear-gradient(180deg, rgba(18, 18, 18, 0.62), rgba(6, 6, 6, 0.78)) !important;
+  border: 1px solid rgba(233, 228, 216, 0.14) !important;
+  border-radius: 2px !important;
+  padding: 22px 26px !important;
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: inset 0 1px 0 rgba(233, 228, 216, 0.08), 0 18px 40px -18px rgba(0, 0, 0, 0.8);
+}
+.j-artist-card-bio::before,
+.j-artist-card-bio::after {
+  content: "";
+  position: absolute;
+  width: 10px; height: 10px;
+  border: 1px solid var(--stamp);
+  pointer-events: none;
+}
+.j-artist-card-bio::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+.j-artist-card-bio::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
+.j-artist-card-bio, .j-artist-card-bio p { text-shadow: none; letter-spacing: 0.005em; }
