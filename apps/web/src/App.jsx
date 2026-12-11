@@ -15,7 +15,7 @@ const DEV_SKIP_INTRO = false;
 const PORTAL_TIME_ZONE = "America/Los_Angeles";
 const PORTAL_START_LABEL = "8:00 PM";
 const PORTAL_FINAL_ARRIVAL_LABEL = "8:45 PM";
-const PORTAL_END_LABEL = "12:30 AM";
+const PORTAL_END_LABEL = "12:00 AM";
 const PORTAL_DATE_PENDING_COPY = "next date opening soon";
 const UPCOMING_DATE_PENDING_COPY = "more soon";
 // 2027 portal calendar. Add dates/guests here as they're confirmed.
@@ -1323,9 +1323,12 @@ function portalCalDates(isoDate) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate || "")) return null;
   const [year, month, day] = isoDate.split("-").map(Number);
   const date = `${String(year).padStart(4, "0")}${String(month).padStart(2, "0")}${String(day).padStart(2, "0")}`;
+  // Ends at midnight, i.e. 00:00 the next day.
+  const next = new Date(Date.UTC(year, month - 1, day + 1));
+  const nextDate = `${next.getUTCFullYear()}${String(next.getUTCMonth() + 1).padStart(2, "0")}${String(next.getUTCDate()).padStart(2, "0")}`;
   return {
     start: `${date}T200000`,
-    end: `${date}T233000`,
+    end: `${nextDate}T000000`,
   };
 }
 
