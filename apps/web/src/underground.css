@@ -1770,3 +1770,12 @@ button.home-logo.is-visible { pointer-events: auto; }
   .squiggle-arrow-line, .squiggle-arrow-head { animation: none !important; stroke-dashoffset: 0 !important; }
 }
 @media (max-width: 768px) { .squiggle-arrow { width: 58px !important; margin-top: 14px !important; } }
+@media (max-width: 768px) {
+  /* Arrow lives in the gap: writing, then the loop, then the photo. */
+  #j-domain .j-domain-text,
+  #j-flow .j-program-side { min-height: calc(100dvh - var(--m-bar) - 150px) !important; padding-bottom: 0 !important; }
+  .squiggle-arrow { margin: 12px auto !important; }
+  #j-flow .j-program-cols > .squiggle-arrow { order: 2; }
+  #j-flow .j-program-cols > .j-program-video,
+  #j-domain .j-domain-image-wrap { margin-top: 4px !important; }
+}

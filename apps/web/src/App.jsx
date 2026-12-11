@@ -522,9 +522,9 @@ function Home({
                     8:45pm. Voices low and phones away from 9-10pm.
                   </span>
                 </p>
-                <SquiggleArrow />
               </div>
 
+              <SquiggleArrow />
               {/* Right: big image */}
               <div className="j-animate j-domain-image-wrap">
                 <ZoomableImage
@@ -566,6 +566,7 @@ function Home({
           {/* ── Flow ── */}
           <section id="j-flow" className="j-section" data-section="flow">
             <div className="j-program-cols">
+            <SquiggleArrow />
             <video
               className="j-animate j-program-video"
               src="/program-calendar.mp4"
@@ -599,7 +600,6 @@ function Home({
               </p>
               <p className="j-attend-slot">10:30 PM · Release w/ Trytab</p>
             </div>
-            <SquiggleArrow />
             </div>
             </div>
           </section>
