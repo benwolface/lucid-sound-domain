@@ -215,7 +215,7 @@ const JOURNEY_SECTIONS = [
   { id: "flow", label: "Program" },
   { id: "contact", label: "Selectors" },
   { id: "archive", label: "Archive" },
-  { id: "contribute", label: "Participate" },
+  { id: "contribute", label: "Sessions" },
 ];
 
 function Home({
@@ -640,7 +640,7 @@ function Home({
             className="j-section"
             data-section="contribute"
           >
-            <h2 className="j-animate j-section-heading">Participate</h2>
+            <h2 className="j-animate j-section-heading">Sessions</h2>
             <p className="j-animate j-section-copy">
               The Lucid Sound Domain is built on the trust of the people who
               gather within it.
