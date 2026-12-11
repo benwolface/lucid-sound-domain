@@ -1697,3 +1697,33 @@ button.home-logo.is-visible { pointer-events: auto; }
 @media (max-width: 768px) { .is-paged[data-page="contribute"] .j-outro { display: none !important; } }
 @media (max-width: 768px) { .is-paged[data-page="contribute"] .page-signoff { padding-bottom: calc(var(--m-bar) + 16px) !important; } }
 .is-paged[data-page="contribute"] .page-signoff { margin-top: 0 !important; }
+@media (max-width: 768px) {
+  /* Program fills the first screen, centred between logo and stamps;
+     the calendar waits below the fold. */
+  .is-paged #j-flow { padding-top: 0 !important; }
+  #j-flow .j-program-side {
+    min-height: calc(100dvh - var(--m-bar));
+    box-sizing: border-box;
+    padding-top: calc(var(--sat) + 56px);
+    padding-bottom: 16px;
+    display: flex !important;
+    flex-direction: column;
+    justify-content: center;
+  }
+  #j-flow .j-program-cols > .j-program-video { margin-top: 0 !important; }
+}
+@media (max-width: 768px) {
+  /* About: the text fills the first screen, centred; the image waits below. */
+  .is-paged #j-domain { padding-top: 0 !important; }
+  #j-domain .j-domain-cols { display: flex !important; flex-direction: column !important; }
+  #j-domain .j-domain-text {
+    min-height: calc(100dvh - var(--m-bar));
+    box-sizing: border-box;
+    padding-top: calc(var(--sat) + 56px);
+    padding-bottom: 16px;
+    display: flex !important;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+@media (max-width: 768px) { #j-flow .j-program-cols > .j-program-video { margin-top: 64px !important; } #j-domain .j-domain-image-wrap { margin-top: 64px !important; } }
