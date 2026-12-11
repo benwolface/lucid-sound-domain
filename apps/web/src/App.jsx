@@ -640,7 +640,6 @@ function Home({
             className="j-section"
             data-section="contribute"
           >
-            <h2 className="j-animate j-section-heading">Gatherings</h2>
             <p className="j-animate j-section-copy">
               The Lucid Sound Domain is built on the trust of the people who
               gather within it.
