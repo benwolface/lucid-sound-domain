@@ -1009,6 +1009,8 @@ const SITE_PHOTOS = [
   "/soundsystem-boundary.jpg",
   "/artist-statement.jpg",
   "/trytab-movementlog.jpeg",
+  "/dj-past-1.jpg",
+  "/dj-past-2.jpg",
 ].map((url) => ({ id: `site:${url}`, url, caption: null }));
 
 function ArchiveSection() {
