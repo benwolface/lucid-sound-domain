@@ -2008,3 +2008,14 @@ button.home-logo.is-visible { pointer-events: auto; }
   #j-flow .j-program-side { margin-top: 0 !important; }
   .squiggle-gap { flex: 2 0 120px !important; }
 }
+
+/* Gatherings: everything on one centre line, image close to the copy,
+   shorter email rule. */
+#j-contribute { align-items: center !important; text-align: center !important; }
+#j-contribute > * { margin-inline: auto !important; }
+#j-contribute .j-artist-statement-wrap { margin-bottom: 20px !important; }
+#j-contribute .j-section-copy { margin-top: 0 !important; }
+#j-contribute .j-subscribe,
+#j-contribute .j-subscribe form { display: flex; flex-direction: column; align-items: center; }
+#j-contribute .j-subscribe input[type="email"],
+#j-contribute .j-subscribe input { width: min(100%, 260px) !important; max-width: 260px !important; text-align: center; margin-inline: auto !important; }

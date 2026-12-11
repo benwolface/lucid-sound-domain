@@ -660,9 +660,6 @@ function Home({
                 alt="Artist statement"
                 className="j-artist-statement-image"
               />
-              <p className="j-image-subcaption j-artist-subcaption">
-                questions to consider within the domain
-              </p>
             </div>
             <p className="j-animate j-section-copy">
               The Lucid Sound Domain is built on the trust of the people who
