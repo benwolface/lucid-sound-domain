@@ -1649,7 +1649,7 @@ button.home-logo.is-visible { pointer-events: auto; }
 }
 
 /* Sessions: everything centred on the page, centre-justified. */
-#j-contribute {
+.is-paged[data-page="contribute"] #j-contribute {
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
@@ -1672,3 +1672,11 @@ button.home-logo.is-visible { pointer-events: auto; }
   }
   #j-contribute > * { max-width: min(620px, calc(100vw - 2 * (clamp(16px, 2.4vw, 32px) + 88px + 40px))); }
 }
+
+/* Tab titles: larger, most of all on phones. */
+.page-tab-label { font-size: 0.7rem !important; }
+@media (max-width: 768px) {
+  .page-tab-label { font-size: 0.54rem !important; letter-spacing: 0 !important; line-height: 1.1; }
+}
+/* Gatherings: no heading, no full-screen stretch, so no big gap around it. */
+#j-contribute { min-height: 0 !important; }
