@@ -500,6 +500,7 @@ function Home({
           <section id="j-domain" className="j-section" data-section="domain">
             <div className="j-domain-cols">
               {/* Left: all text */}
+              <div className="j-first-screen">
               <div className="j-domain-text">
                 <h2 className="j-animate j-section-heading">About</h2>
                 <p className="j-animate j-domain-intro">
@@ -523,8 +524,8 @@ function Home({
                   </span>
                 </p>
               </div>
-
-              <SquiggleArrow />
+              <div className="squiggle-gap"><SquiggleArrow /></div>
+              </div>
               {/* Right: big image */}
               <div className="j-animate j-domain-image-wrap">
                 <ZoomableImage
@@ -566,7 +567,6 @@ function Home({
           {/* ── Flow ── */}
           <section id="j-flow" className="j-section" data-section="flow">
             <div className="j-program-cols">
-            <SquiggleArrow />
             <video
               className="j-animate j-program-video"
               src="/program-calendar.mp4"
@@ -575,6 +575,7 @@ function Home({
               playsInline
               aria-label="2027 portal calendar"
             />
+            <div className="j-first-screen">
             <div className="j-program-side">
             <h2 className="j-animate j-section-heading">Program</h2>
             <div className="j-animate j-attend-schedule">
@@ -600,6 +601,8 @@ function Home({
               </p>
               <p className="j-attend-slot">10:30 PM · Release w/ Trytab</p>
             </div>
+            </div>
+            <div className="squiggle-gap"><SquiggleArrow /></div>
             </div>
             </div>
           </section>
