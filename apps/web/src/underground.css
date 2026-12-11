@@ -1922,3 +1922,19 @@ button.home-logo.is-visible { pointer-events: auto; }
 @media (max-width: 768px) {
   .j-domain-text, .j-program-side { padding: 20px 18px !important; }
 }
+
+/* Landing: slower, wider-spaced fade-in; upcoming portals wait until it's done. */
+.home-first-view .home-center > * { transition-duration: 1.6s, 1.6s !important; }
+.home-first-view .home-center > *:nth-child(1) { transition-delay: 0s !important; }
+.home-first-view .home-center > *:nth-child(2) { transition-delay: 0.35s !important; }
+.home-first-view .home-center > *:nth-child(3) { transition-delay: 0.7s !important; }
+.home-first-view .home-center > *:nth-child(4) { transition-delay: 1.05s !important; }
+.home-first-view .home-center > *:nth-child(5) { transition-delay: 1.4s !important; }
+.home-first-view .home-center > *:nth-child(6) { transition-delay: 1.75s !important; }
+.home-first-view .home-center > *:nth-child(7) { transition-delay: 2.1s !important; }
+.home-first-view .home-center > *:nth-child(8) { transition-delay: 2.45s !important; }
+.home-first-view .home-center > .home-upcoming-title { transition-delay: 4.6s !important; transition-duration: 2s, 2s !important; }
+.home-first-view .home-center > .home-upcoming-item,
+.home-first-view .home-center > .home-upcoming-date { transition-delay: 5.4s !important; transition-duration: 2.2s, 2.2s !important; }
+.home-first-view .home-center > .home-upcoming-item + .home-upcoming-item { transition-delay: 6.2s !important; }
+.home-first-view .home-center > .home-ig-link { transition-delay: 7s !important; transition-duration: 2s, 2s !important; }
