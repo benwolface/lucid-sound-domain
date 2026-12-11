@@ -1063,11 +1063,22 @@ function ArchiveSection() {
         .filter(Boolean)
         .map((url) => ({ id: `artist:${url}`, url, caption: null }));
       const seen = new Set();
-      const all = [...(archive?.photos ?? []), ...artistPhotos, ...SITE_PHOTOS].filter((ph) => {
+      const fresh = (ph) => {
         if (seen.has(ph.url)) return false;
         seen.add(ph.url);
         return true;
-      });
+      };
+      const uploaded = (archive?.photos ?? []).filter(fresh);
+      const extras = [...artistPhotos, ...SITE_PHOTOS].filter(fresh);
+      // Spread the site/artist photos evenly between the uploaded ones.
+      const all = [];
+      const total = uploaded.length + extras.length;
+      let u = 0;
+      let x = 0;
+      for (let i = 0; i < total; i++) {
+        const wantExtra = x < extras.length && (u >= uploaded.length || (x + 1) / (extras.length + 1) <= (u + 1) / (uploaded.length + 1));
+        all.push(wantExtra ? extras[x++] : uploaded[u++]);
+      }
       setPhotos(all);
       setVideos(archive?.videos ?? []);
     });
