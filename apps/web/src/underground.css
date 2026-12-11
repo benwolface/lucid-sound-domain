@@ -1404,3 +1404,25 @@ button.home-logo.is-visible { pointer-events: auto; }
   border-color: #f2c94c !important;
 }
 .j-subscribe-btn.partiful-rsvp-btn:disabled { opacity: 0.55; cursor: default; }
+
+/* Selectors, one artist: heading rule hugs the word (+16px each side), card centred. */
+.is-paged .j-section:has(.j-artist-grid) > .j-section-heading {
+  width: fit-content !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding-left: 16px !important;
+  padding-right: 16px !important;
+  padding-bottom: 6px !important;
+  text-align: center;
+}
+.j-artist-grid { justify-content: center !important; }
+.j-artist-grid > .j-artist-card {
+  flex: 0 1 min(460px, 68vh) !important;
+  text-align: center;
+  margin-left: auto;
+  margin-right: auto;
+}
+.j-artist-grid > .j-artist-card .j-artist-photo-wrap { margin-left: auto; margin-right: auto; }
+.j-artist-grid > .j-artist-card .j-artist-card-name,
+.j-artist-grid > .j-artist-card .j-artist-card-bio,
+.j-artist-grid > .j-artist-card .j-artist-card-bio p { text-align: center !important; }
