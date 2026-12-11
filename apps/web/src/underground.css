@@ -1680,3 +1680,135 @@ button.home-logo.is-visible { pointer-events: auto; }
 }
 /* Gatherings: no heading, no full-screen stretch, so no big gap around it. */
 #j-contribute { min-height: 0 !important; }
+@media (max-width: 768px) {
+  /* Selectors: end after the bio with a little air, then the mark. */
+  .is-paged #j-contact { min-height: 0 !important; padding-bottom: 40px !important; justify-content: flex-start !important; }
+}
+
+/* Gatherings: questions image on top, then the copy and form; no stretch. */
+.is-paged[data-page="contribute"] #j-contribute {
+  min-height: 0 !important;
+  justify-content: flex-start !important;
+  padding-bottom: 40px !important;
+}
+#j-contribute .j-artist-statement-wrap { width: min(460px, 100%); margin: 0 auto 32px !important; }
+#j-contribute .j-artist-statement-image { width: 100%; height: auto; display: block; }
+.is-paged[data-page="contribute"] .j-outro { min-height: 0 !important; padding-top: 0 !important; }
+@media (max-width: 768px) { .is-paged[data-page="contribute"] .j-outro { display: none !important; } }
+@media (max-width: 768px) { .is-paged[data-page="contribute"] .page-signoff { padding-bottom: calc(var(--m-bar) + 16px) !important; } }
+.is-paged[data-page="contribute"] .page-signoff { margin-top: 0 !important; }
+@media (max-width: 768px) {
+  /* Program fills the first screen, centred between logo and stamps;
+     the calendar waits below the fold. */
+  .is-paged #j-flow { padding-top: 0 !important; }
+  #j-flow .j-program-side {
+    min-height: calc(100dvh - var(--m-bar));
+    box-sizing: border-box;
+    padding-top: calc(var(--sat) + 56px);
+    padding-bottom: 16px;
+    display: flex !important;
+    flex-direction: column;
+    justify-content: center;
+  }
+  #j-flow .j-program-cols > .j-program-video { margin-top: 0 !important; }
+}
+@media (max-width: 768px) {
+  /* About: the text fills the first screen, centred; the image waits below. */
+  .is-paged #j-domain { padding-top: 0 !important; }
+  #j-domain .j-domain-cols { display: flex !important; flex-direction: column !important; }
+  #j-domain .j-domain-text {
+    min-height: calc(100dvh - var(--m-bar));
+    box-sizing: border-box;
+    padding-top: calc(var(--sat) + 56px);
+    padding-bottom: 16px;
+    display: flex !important;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+@media (max-width: 768px) { #j-flow .j-program-cols > .j-program-video { margin-top: 64px !important; } #j-domain .j-domain-image-wrap { margin-top: 64px !important; } }
+
+/* Looping arrow from the writing down to the picture: phones only. */
+.squiggle-arrow { display: none; }
+@media (max-width: 768px) {
+  .squiggle-arrow {
+    display: block;
+    width: 84px;
+    height: auto;
+    margin: 8px auto 0;
+    color: var(--bone);
+    opacity: 0.8;
+  }
+  #j-flow .j-program-cols > .squiggle-arrow { order: 2; }
+  #j-flow .j-program-cols > .j-program-video { order: 3; margin-top: 16px !important; }
+  #j-domain .j-domain-image-wrap { margin-top: 16px !important; }
+  .squiggle-arrow-line, .squiggle-arrow-head {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: squiggle-draw 2.4s ease-in-out 0.4s forwards;
+  }
+  .squiggle-arrow-head { animation-delay: 2.6s; animation-duration: 0.4s; }
+}
+@keyframes squiggle-draw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .squiggle-arrow-line, .squiggle-arrow-head { animation: none; stroke-dashoffset: 0; }
+}
+@media (max-width: 768px) {
+  /* Arrow sits right under the writing; draws slowly once it's on screen. */
+  .squiggle-arrow { margin: 18px auto 0 !important; flex-shrink: 0; }
+  .squiggle-arrow-line, .squiggle-arrow-head { animation: none !important; stroke-dashoffset: 1; }
+  .squiggle-arrow.is-drawn .squiggle-arrow-line {
+    animation: squiggle-draw 4.5s cubic-bezier(0.45, 0, 0.35, 1) 0.9s forwards !important;
+  }
+  .squiggle-arrow.is-drawn .squiggle-arrow-head {
+    animation: squiggle-draw 0.7s ease-out 5.3s forwards !important;
+  }
+  #j-flow .j-program-cols > .j-program-video,
+  #j-domain .j-domain-image-wrap { margin-top: 48px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .squiggle-arrow-line, .squiggle-arrow-head { animation: none !important; stroke-dashoffset: 0 !important; }
+}
+@media (max-width: 768px) { .squiggle-arrow { width: 58px !important; margin-top: 14px !important; } }
+@media (max-width: 768px) {
+  /* Arrow lives in the gap: writing, then the loop, then the photo. */
+  #j-domain .j-domain-text,
+  #j-flow .j-program-side { min-height: calc(100dvh - var(--m-bar) - 150px) !important; padding-bottom: 0 !important; }
+  .squiggle-arrow { margin: 12px auto !important; }
+  #j-flow .j-program-cols > .squiggle-arrow { order: 2; }
+  #j-flow .j-program-cols > .j-program-video,
+  #j-domain .j-domain-image-wrap { margin-top: 4px !important; }
+}
+
+/* First screen = writing + a gap that holds the arrow, centred between
+   the writing and the photo that starts right at the stamp bar. */
+.j-first-screen { display: contents; }
+.squiggle-gap { display: none; }
+@media (max-width: 768px) {
+  .j-first-screen {
+    display: flex !important;
+    flex-direction: column;
+    min-height: calc(100dvh - var(--m-bar));
+    box-sizing: border-box;
+    padding-top: calc(var(--sat) + 56px);
+    order: 1;
+  }
+  #j-domain .j-domain-text,
+  #j-flow .j-program-side {
+    min-height: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    flex: 0 0 auto;
+  }
+  .squiggle-gap {
+    display: flex !important;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    min-height: 150px;
+  }
+  .squiggle-gap .squiggle-arrow { margin: 0 auto !important; }
+  #j-flow .j-program-cols > .j-program-video { order: 2 !important; margin-top: 0 !important; }
+  #j-domain .j-domain-image-wrap { margin-top: 0 !important; }
+}
+@media (max-width: 768px) { #j-domain .j-domain-cols, #j-flow .j-program-cols { gap: 0 !important; row-gap: 0 !important; } #j-domain .j-domain-image-wrap { order: 2 !important; } }

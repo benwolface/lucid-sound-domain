@@ -500,6 +500,7 @@ function Home({
           <section id="j-domain" className="j-section" data-section="domain">
             <div className="j-domain-cols">
               {/* Left: all text */}
+              <div className="j-first-screen">
               <div className="j-domain-text">
                 <h2 className="j-animate j-section-heading">About</h2>
                 <p className="j-animate j-domain-intro">
@@ -523,7 +524,8 @@ function Home({
                   </span>
                 </p>
               </div>
-
+              <div className="squiggle-gap"><SquiggleArrow /></div>
+              </div>
               {/* Right: big image */}
               <div className="j-animate j-domain-image-wrap">
                 <ZoomableImage
@@ -573,6 +575,7 @@ function Home({
               playsInline
               aria-label="2027 portal calendar"
             />
+            <div className="j-first-screen">
             <div className="j-program-side">
             <h2 className="j-animate j-section-heading">Program</h2>
             <div className="j-animate j-attend-schedule">
@@ -598,6 +601,8 @@ function Home({
               </p>
               <p className="j-attend-slot">10:30 PM · Release w/ Trytab</p>
             </div>
+            </div>
+            <div className="squiggle-gap"><SquiggleArrow /></div>
             </div>
             </div>
           </section>
@@ -640,6 +645,16 @@ function Home({
             className="j-section"
             data-section="contribute"
           >
+            <div className="j-artist-statement-wrap" aria-label="Artist statement">
+              <img
+                src="/artist-statement.jpg"
+                alt="Artist statement"
+                className="j-artist-statement-image"
+              />
+              <p className="j-image-subcaption j-artist-subcaption">
+                questions to consider within the domain
+              </p>
+            </div>
             <p className="j-animate j-section-copy">
               The Lucid Sound Domain is built on the trust of the people who
               gather within it.
@@ -679,16 +694,6 @@ function Home({
 
       {/* ── Artist statement + footer — snaps as its own final screen ── */}
       <div id="j-outro" className="j-outro">
-        <div className="j-artist-statement-wrap" aria-label="Artist statement">
-          <img
-            src="/artist-statement.jpg"
-            alt="Artist statement"
-            className="j-artist-statement-image"
-          />
-          <p className="j-image-subcaption j-artist-subcaption">
-            questions to consider within the domain
-          </p>
-        </div>
         <footer className="home-fixed-footer">
           <a
             href="https://www.instagram.com/lucidsounddomain/"
@@ -1001,6 +1006,47 @@ function scatterRand(i, salt) {
   return x - Math.floor(x);
 }
 
+// Hand-drawn arrow that loops its way down from the writing to the picture (phones only).
+function SquiggleArrow() {
+  const ref = useRef(null);
+  const [drawn, setDrawn] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || drawn) return undefined;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setDrawn(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.6 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [drawn]);
+  return (
+    <svg
+      ref={ref}
+      className={`squiggle-arrow${drawn ? " is-drawn" : ""}`}
+      viewBox="0 0 120 260"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path
+        className="squiggle-arrow-line"
+        pathLength="1"
+        d="M60 4 C 96 18, 98 52, 66 58 C 34 64, 30 34, 54 34 C 82 34, 92 74, 58 96 C 26 118, 22 140, 52 146 C 84 152, 86 122, 64 122 C 38 122, 30 160, 62 182 C 88 200, 70 222, 60 248"
+      />
+      <path className="squiggle-arrow-head" pathLength="1" d="M46 234 L60 252 L74 234" />
+    </svg>
+  );
+}
+
 // Photos used around the site, also shown in the archive reel.
 const SITE_PHOTOS = [
   "/bg-1-sky.jpg",
@@ -1009,6 +1055,9 @@ const SITE_PHOTOS = [
   "/soundsystem-boundary.jpg",
   "/artist-statement.jpg",
   "/trytab-movementlog.jpeg",
+  "/dj-past-1.jpg",
+  "/dj-past-2.jpg",
+  "/dj-past-3.jpg",
 ].map((url) => ({ id: `site:${url}`, url, caption: null }));
 
 function ArchiveSection() {
