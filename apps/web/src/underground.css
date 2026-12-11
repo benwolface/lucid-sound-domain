@@ -1562,3 +1562,9 @@ button.home-logo.is-visible { pointer-events: auto; }
   #j-domain .j-section-heading { display: table !important; }
 }
 @media (max-width: 768px) { #j-domain .j-section-heading { width: fit-content !important; margin-left: auto !important; margin-right: auto !important; align-self: center !important; } }
+@media (max-width: 768px) {
+  /* Program first, calendar under it. */
+  .j-program-cols { display: flex !important; flex-direction: column !important; }
+  .j-program-cols > .j-program-side { order: 1; }
+  .j-program-cols > .j-program-video { order: 2; margin-top: 28px; max-width: 100% !important; width: 100% !important; }
+}

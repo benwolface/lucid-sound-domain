@@ -594,7 +594,7 @@ function Home({
               <p className="j-attend-note">Deep listening.</p>
               <p className="j-attend-slot">10:00 PM · Break</p>
               <p className="j-attend-note">
-                Tea, snacks, and time to nourish yourself.
+                Tea, snacks and settle.
               </p>
               <p className="j-attend-slot">10:30 PM · Release</p>
               <p className="j-attend-note">From stillness into movement.</p>
