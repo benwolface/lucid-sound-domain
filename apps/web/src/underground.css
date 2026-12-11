@@ -1993,3 +1993,18 @@ button.home-logo.is-visible { pointer-events: auto; }
   #j-domain .j-domain-text,
   #j-flow .j-program-side { padding: 28px 20px 30px !important; }
 }
+
+/* Mobile: the arrow lives in the gap between the panel and the stamp bar;
+   equal free space above the panel and around the arrow. */
+@media (max-width: 768px) {
+  .j-first-screen { min-height: calc(100dvh - var(--m-bar)) !important; }
+  #j-domain .j-domain-text,
+  #j-flow .j-program-side { margin-top: auto !important; margin-bottom: 0 !important; }
+  .squiggle-gap { flex: 1 0 120px !important; min-height: 120px !important; }
+}
+@media (max-width: 768px) {
+  .j-first-screen::before { content: ""; flex: 1 1 0; }
+  #j-domain .j-domain-text,
+  #j-flow .j-program-side { margin-top: 0 !important; }
+  .squiggle-gap { flex: 2 0 120px !important; }
+}
