@@ -596,11 +596,7 @@ function Home({
               <p className="j-attend-note">
                 Tea, snacks, and time to nourish yourself.
               </p>
-              <p className="j-attend-slot">
-                {artist2Name
-                  ? `10:30 PM · Release w/ ${artist2Name}`
-                  : "10:30 PM · Release"}
-              </p>
+              <p className="j-attend-slot">10:30 PM · Release</p>
               <p className="j-attend-note">From stillness into movement.</p>
             </div>
             </div>
@@ -629,25 +625,6 @@ function Home({
                   {artist1Name || "selector to be announced"}
                 </p>
                 <ArtistBio bio={artist1Bio} />
-              </div>
-              <div className="j-artist-card">
-                <div className="j-artist-photo-wrap">
-                  {artist2PhotoUrl ? (
-                    <img
-                      src={artist2PhotoUrl}
-                      alt={artist2Name || "Artist 2"}
-                      className="j-artist-photo"
-                    />
-                  ) : (
-                    <div className="j-artist-photo-placeholder" />
-                  )}
-                </div>
-                <p
-                  className={`j-artist-card-name${artist2Name ? "" : " j-artist-card-name--pending"}`}
-                >
-                  {artist2Name || "selector to be announced"}
-                </p>
-                <ArtistBio bio={artist2Bio} />
               </div>
             </div>
           </section>
@@ -1059,7 +1036,7 @@ function ArchiveSection() {
       apiGetArchive().catch(() => ({})),
       apiGetSettings().catch(() => ({})),
     ]).then(([archive, settings]) => {
-      const artistPhotos = [settings?.artist1PhotoUrl, settings?.artist2PhotoUrl]
+      const artistPhotos = [settings?.artist1PhotoUrl]
         .filter(Boolean)
         .map((url) => ({ id: `artist:${url}`, url, caption: null }));
       const seen = new Set();
