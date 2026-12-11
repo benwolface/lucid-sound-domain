@@ -16,7 +16,15 @@ const resend = process.env.RESEND_API_KEY
 const FROM_EMAIL = process.env.FROM_EMAIL || "portal@lucidsounddomain.com";
 const FROM_NAME = process.env.FROM_NAME || "mani trytab";
 
+// Paused while the welcome letter is rewritten. Signups are still saved;
+// flip to false to send again.
+const WELCOME_EMAIL_PAUSED = true;
+
 async function sendWelcomeEmail(email, { name, referredBy } = {}) {
+  if (WELCOME_EMAIL_PAUSED) {
+    console.log("[waitlist/welcome-email] paused, not sent");
+    return;
+  }
   if (!resend) return;
   const { subject, text, html } = welcomeEmail({ name, referredBy });
 
