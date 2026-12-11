@@ -1236,10 +1236,10 @@ body { font-weight: 300; }
 .home-center > .home-upcoming-item,
 .home-center > .home-upcoming-date {
   opacity: 0;
-  transition: opacity 1.4s ease 2.2s, transform 1.4s ease 2.2s !important;
+  transition: opacity 2s ease 4s, transform 2s ease 4s !important;
 }
 .home-center > .home-upcoming-item + .home-upcoming-item {
-  transition-delay: 2.6s, 2.6s !important;
+  transition-delay: 4.8s, 4.8s !important;
 }
 .home-first-view.is-entered .home-center > .home-upcoming-item,
 .home-first-view.is-entered .home-center > .home-upcoming-date { opacity: 0.6; }
@@ -1872,3 +1872,107 @@ button.home-logo.is-visible { pointer-events: auto; }
   #j-contribute .j-section-copy { max-width: none !important; white-space: nowrap; }
 }
 #j-contribute .j-section-copy { text-wrap: balance; }
+
+/* Selectors bio: frosted glass panel with a hairline frame. */
+.j-artist-card-bio {
+  position: relative;
+  background: linear-gradient(180deg, rgba(18, 18, 18, 0.62), rgba(6, 6, 6, 0.78)) !important;
+  border: 1px solid rgba(233, 228, 216, 0.14) !important;
+  border-radius: 2px !important;
+  padding: 22px 26px !important;
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: inset 0 1px 0 rgba(233, 228, 216, 0.08), 0 18px 40px -18px rgba(0, 0, 0, 0.8);
+}
+.j-artist-card-bio::before,
+.j-artist-card-bio::after {
+  content: "";
+  position: absolute;
+  width: 10px; height: 10px;
+  border: 1px solid var(--stamp);
+  pointer-events: none;
+}
+.j-artist-card-bio::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+.j-artist-card-bio::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
+.j-artist-card-bio, .j-artist-card-bio p { text-shadow: none; letter-spacing: 0.005em; }
+
+/* Same frosted panel as the Selectors bio, on About and Program copy. */
+.j-domain-text,
+.j-program-side {
+  position: relative;
+  background: linear-gradient(180deg, rgba(18, 18, 18, 0.62), rgba(6, 6, 6, 0.78));
+  border: 1px solid rgba(233, 228, 216, 0.14);
+  border-radius: 2px;
+  padding: 26px 28px !important;
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: inset 0 1px 0 rgba(233, 228, 216, 0.08), 0 18px 40px -18px rgba(0, 0, 0, 0.8);
+  box-sizing: border-box;
+}
+.j-domain-text::before, .j-domain-text::after,
+.j-program-side::before, .j-program-side::after {
+  content: "";
+  position: absolute;
+  width: 10px; height: 10px;
+  border: 1px solid var(--stamp);
+  pointer-events: none;
+}
+.j-domain-text::before, .j-program-side::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+.j-domain-text::after, .j-program-side::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
+@media (max-width: 768px) {
+  .j-domain-text, .j-program-side { padding: 20px 18px !important; }
+}
+
+/* Landing: slower, wider-spaced fade-in; upcoming portals wait until it's done. */
+.home-first-view .home-center > * { transition-duration: 1.6s, 1.6s !important; }
+.home-first-view .home-center > *:nth-child(1) { transition-delay: 0s !important; }
+.home-first-view .home-center > *:nth-child(2) { transition-delay: 0.35s !important; }
+.home-first-view .home-center > *:nth-child(3) { transition-delay: 0.7s !important; }
+.home-first-view .home-center > *:nth-child(4) { transition-delay: 1.05s !important; }
+.home-first-view .home-center > *:nth-child(5) { transition-delay: 1.4s !important; }
+.home-first-view .home-center > *:nth-child(6) { transition-delay: 1.75s !important; }
+.home-first-view .home-center > *:nth-child(7) { transition-delay: 2.1s !important; }
+.home-first-view .home-center > *:nth-child(8) { transition-delay: 2.45s !important; }
+.home-first-view .home-center > .home-upcoming-title { transition-delay: 4.6s !important; transition-duration: 2s, 2s !important; }
+.home-first-view .home-center > .home-upcoming-item,
+.home-first-view .home-center > .home-upcoming-date { transition-delay: 5.4s !important; transition-duration: 2.2s, 2.2s !important; }
+.home-first-view .home-center > .home-upcoming-item + .home-upcoming-item { transition-delay: 6.2s !important; }
+.home-first-view .home-center > .home-ig-link { transition-delay: 7s !important; transition-duration: 2s, 2s !important; }
+
+/* Panels grow to hold their full-size heading. */
+.j-program-side, .j-domain-text { min-width: min-content; }
+
+/* Calendar and Program panel: side by side, calendar sized to the panel's
+   height (--prog-h, set in App.jsx) so edges are even and nothing is cropped. */
+@media (min-width: 1280px) {
+  .j-program-cols {
+    grid-template-columns: auto auto !important; justify-content: center !important;
+    align-items: start !important; width: auto !important; max-width: none !important;
+  }
+  .j-program-video {
+    height: var(--prog-h, 480px) !important; width: calc(var(--prog-h, 480px) * 0.8) !important;
+    max-width: none !important; max-height: none !important; object-fit: contain; margin: 0 !important;
+  }
+}
+/* Narrower desktops: stack, panel first, calendar under it. */
+@media (min-width: 769px) and (max-width: 1279px) {
+  .j-program-cols { grid-template-columns: minmax(0, 460px) !important; justify-content: center !important; width: 100% !important; max-width: none !important; }
+  .j-program-cols > .j-first-screen { order: 1; }
+  .j-program-video { order: 2; width: min(100%, 360px) !important; height: auto !important; max-height: none !important; justify-self: center; margin: 0 !important; }
+}
+@media (max-width: 768px) { .j-program-video { max-width: 72vw !important; height: auto !important; margin-inline: auto; } }
+
+/* Softer frosted panels: lighter tint, rounded corners, rounded red ticks. */
+.j-artist-card-bio,
+.j-domain-text,
+.j-program-side {
+  background: linear-gradient(180deg, rgba(20, 20, 20, 0.42), rgba(10, 10, 10, 0.56)) !important;
+  border-radius: 12px !important;
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+}
+.j-artist-card-bio::before, .j-artist-card-bio::after,
+.j-domain-text::before, .j-domain-text::after,
+.j-program-side::before, .j-program-side::after { width: 14px; height: 14px; }
+.j-artist-card-bio::before, .j-domain-text::before, .j-program-side::before { border-top-left-radius: 12px; }
+.j-artist-card-bio::after, .j-domain-text::after, .j-program-side::after { border-bottom-right-radius: 12px; }
