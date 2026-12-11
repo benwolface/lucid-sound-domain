@@ -13,9 +13,9 @@ import "./styles.css";
 const DEV_SKIP_INTRO = false;
 
 const PORTAL_TIME_ZONE = "America/Los_Angeles";
-const PORTAL_START_LABEL = "7:00 PM";
-const PORTAL_FINAL_ARRIVAL_LABEL = "7:45 PM";
-const PORTAL_END_LABEL = "11:30 PM";
+const PORTAL_START_LABEL = "8:00 PM";
+const PORTAL_FINAL_ARRIVAL_LABEL = "8:45 PM";
+const PORTAL_END_LABEL = "12:00 AM";
 const PORTAL_DATE_PENDING_COPY = "next date opening soon";
 const UPCOMING_DATE_PENDING_COPY = "more soon";
 // 2027 portal calendar. Add dates/guests here as they're confirmed.
@@ -519,7 +519,7 @@ function Home({
                 <p className="j-animate j-domain-disclaimer">
                   <span className="j-highlight">
                     Help protect the listening experience. Arrive before
-                    7:45pm. Voices low and phones away from 8-9pm.
+                    8:45pm. Voices low and phones away from 9-10pm.
                   </span>
                 </p>
               </div>
@@ -584,23 +584,19 @@ function Home({
                 {PORTAL_FINAL_ARRIVAL_LABEL} · Final Arrival
               </p>
               <p className="j-attend-note">
-                The listening domain will be sealed from 8:00-9:00 PM.<br />No late entry.
+                The listening domain will be sealed from 9:00-10:00 PM.<br />No late entry.
               </p>
               <p className="j-attend-slot">
                 {artist1Name
-                  ? `8:00 PM · Regulation w/ ${artist1Name}`
-                  : "8:00 PM · Regulation"}
+                  ? `9:00 PM · Regulation w/ ${artist1Name}`
+                  : "9:00 PM · Regulation"}
               </p>
               <p className="j-attend-note">Deep listening.</p>
-              <p className="j-attend-slot">9:00 PM · Break</p>
+              <p className="j-attend-slot">10:00 PM · Break</p>
               <p className="j-attend-note">
                 Tea, snacks, and time to nourish yourself.
               </p>
-              <p className="j-attend-slot">
-                {artist2Name
-                  ? `9:30 PM · Release w/ ${artist2Name}`
-                  : "9:30 PM · Release"}
-              </p>
+              <p className="j-attend-slot">10:30 PM · Release</p>
               <p className="j-attend-note">From stillness into movement.</p>
             </div>
             </div>
@@ -629,25 +625,6 @@ function Home({
                   {artist1Name || "selector to be announced"}
                 </p>
                 <ArtistBio bio={artist1Bio} />
-              </div>
-              <div className="j-artist-card">
-                <div className="j-artist-photo-wrap">
-                  {artist2PhotoUrl ? (
-                    <img
-                      src={artist2PhotoUrl}
-                      alt={artist2Name || "Artist 2"}
-                      className="j-artist-photo"
-                    />
-                  ) : (
-                    <div className="j-artist-photo-placeholder" />
-                  )}
-                </div>
-                <p
-                  className={`j-artist-card-name${artist2Name ? "" : " j-artist-card-name--pending"}`}
-                >
-                  {artist2Name || "selector to be announced"}
-                </p>
-                <ArtistBio bio={artist2Bio} />
               </div>
             </div>
           </section>
@@ -1059,15 +1036,26 @@ function ArchiveSection() {
       apiGetArchive().catch(() => ({})),
       apiGetSettings().catch(() => ({})),
     ]).then(([archive, settings]) => {
-      const artistPhotos = [settings?.artist1PhotoUrl, settings?.artist2PhotoUrl]
+      const artistPhotos = [settings?.artist1PhotoUrl]
         .filter(Boolean)
         .map((url) => ({ id: `artist:${url}`, url, caption: null }));
       const seen = new Set();
-      const all = [...(archive?.photos ?? []), ...artistPhotos, ...SITE_PHOTOS].filter((ph) => {
+      const fresh = (ph) => {
         if (seen.has(ph.url)) return false;
         seen.add(ph.url);
         return true;
-      });
+      };
+      const uploaded = (archive?.photos ?? []).filter(fresh);
+      const extras = [...artistPhotos, ...SITE_PHOTOS].filter(fresh);
+      // Spread the site/artist photos evenly between the uploaded ones.
+      const all = [];
+      const total = uploaded.length + extras.length;
+      let u = 0;
+      let x = 0;
+      for (let i = 0; i < total; i++) {
+        const wantExtra = x < extras.length && (u >= uploaded.length || (x + 1) / (extras.length + 1) <= (u + 1) / (uploaded.length + 1));
+        all.push(wantExtra ? extras[x++] : uploaded[u++]);
+      }
       setPhotos(all);
       setVideos(archive?.videos ?? []);
     });
@@ -1312,9 +1300,12 @@ function portalCalDates(isoDate) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate || "")) return null;
   const [year, month, day] = isoDate.split("-").map(Number);
   const date = `${String(year).padStart(4, "0")}${String(month).padStart(2, "0")}${String(day).padStart(2, "0")}`;
+  // Ends at midnight, i.e. 00:00 the next day.
+  const next = new Date(Date.UTC(year, month - 1, day + 1));
+  const nextDate = `${next.getUTCFullYear()}${String(next.getUTCMonth() + 1).padStart(2, "0")}${String(next.getUTCDate()).padStart(2, "0")}`;
   return {
-    start: `${date}T190000`,
-    end: `${date}T223000`,
+    start: `${date}T200000`,
+    end: `${nextDate}T000000`,
   };
 }
 

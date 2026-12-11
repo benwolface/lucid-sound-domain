@@ -553,40 +553,6 @@ const HTML = `<!DOCTYPE html>
         <div class="date-preview" id="artist1-bio-status"></div>
       </div>
 
-      <hr class="divider" />
-
-      <div class="date-row">
-        <div class="date-label">ARTIST 2 PHOTO</div>
-        <div class="photo-upload-row">
-          <div class="photo-placeholder" id="artist2-photo-placeholder">＋</div>
-          <img id="artist2-photo-preview" class="photo-preview" alt="Artist 2" title="Click to reframe" onclick="reframeExistingPhoto('2', 'artist2-photo-preview', 'artist2-photo-status')" />
-          <div class="photo-upload-col">
-            <input type="file" id="artist2-photo-file" class="input-file" accept="image/*" onchange="handlePhotoFileSelected('2', 'artist2-photo-file', 'artist2-photo-preview', 'artist2-photo-placeholder', 'artist2-photo-status')" />
-            <button class="date-save-btn btn-clear" onclick="clearArtistPhoto('2','artist2-photo-preview','artist2-photo-placeholder','artist2-photo-status')">Remove photo</button>
-            <div class="photo-status" id="artist2-photo-status"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="date-row">
-        <div class="date-label">ARTIST 2 NAME</div>
-        <div class="date-input-row">
-          <input type="text" id="artist2-name" class="input" placeholder="e.g. dotnine" oninput="autosaveField('artist2Name', 'artist2-name', 'artist2-name-status')" onblur="saveFieldNow('artist2Name', 'artist2-name', 'artist2-name-status')" />
-        </div>
-        <div class="date-preview" id="artist2-name-status"></div>
-      </div>
-
-      <div class="date-row">
-        <div class="date-label">ARTIST 2 BIO</div>
-        <div class="bio-input-row">
-          <textarea id="artist2-bio" class="input bio-input" placeholder="Line one...&#10;Line two..." oninput="autosaveField('artist2Bio', 'artist2-bio', 'artist2-bio-status')" onblur="saveFieldNow('artist2Bio', 'artist2-bio', 'artist2-bio-status')"></textarea>
-          <div class="bio-btn-col">
-            <button class="date-save-btn btn-clear" onclick="clearArtistField('artist2Bio', 'artist2-bio')">Clear</button>
-          </div>
-        </div>
-        <div class="bio-help">Each new line becomes its own paragraph on the public site.</div>
-        <div class="date-preview" id="artist2-bio-status"></div>
-      </div>
     </div>
 
     <!-- ARCHIVE MEDIA -->
@@ -1160,17 +1126,10 @@ const HTML = `<!DOCTYPE html>
     if (data.upcomingPortalGuest) document.getElementById("upcoming-portal-guest").value = data.upcomingPortalGuest;
     if (data.artist1Name) document.getElementById("artist1-name").value = data.artist1Name;
     if (data.artist1Bio) document.getElementById("artist1-bio").value = data.artist1Bio;
-    if (data.artist2Name) document.getElementById("artist2-name").value = data.artist2Name;
-    if (data.artist2Bio) document.getElementById("artist2-bio").value = data.artist2Bio;
     if (data.artist1PhotoUrl) {
       const p = document.getElementById("artist1-photo-preview");
       p.src = data.artist1PhotoUrl; p.style.display = "block";
       document.getElementById("artist1-photo-placeholder").style.display = "none";
-    }
-    if (data.artist2PhotoUrl) {
-      const p = document.getElementById("artist2-photo-preview");
-      p.src = data.artist2PhotoUrl; p.style.display = "block";
-      document.getElementById("artist2-photo-placeholder").style.display = "none";
     }
   }
 
