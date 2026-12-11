@@ -1779,3 +1779,36 @@ button.home-logo.is-visible { pointer-events: auto; }
   #j-flow .j-program-cols > .j-program-video,
   #j-domain .j-domain-image-wrap { margin-top: 4px !important; }
 }
+
+/* First screen = writing + a gap that holds the arrow, centred between
+   the writing and the photo that starts right at the stamp bar. */
+.j-first-screen { display: contents; }
+.squiggle-gap { display: none; }
+@media (max-width: 768px) {
+  .j-first-screen {
+    display: flex !important;
+    flex-direction: column;
+    min-height: calc(100dvh - var(--m-bar));
+    box-sizing: border-box;
+    padding-top: calc(var(--sat) + 56px);
+    order: 1;
+  }
+  #j-domain .j-domain-text,
+  #j-flow .j-program-side {
+    min-height: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    flex: 0 0 auto;
+  }
+  .squiggle-gap {
+    display: flex !important;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    min-height: 150px;
+  }
+  .squiggle-gap .squiggle-arrow { margin: 0 auto !important; }
+  #j-flow .j-program-cols > .j-program-video { order: 2 !important; margin-top: 0 !important; }
+  #j-domain .j-domain-image-wrap { margin-top: 0 !important; }
+}
+@media (max-width: 768px) { #j-domain .j-domain-cols, #j-flow .j-program-cols { gap: 0 !important; row-gap: 0 !important; } #j-domain .j-domain-image-wrap { order: 2 !important; } }
