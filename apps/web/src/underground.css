@@ -1607,3 +1607,8 @@ button.home-logo.is-visible { pointer-events: auto; }
   .page-signoff-mark { width: 48px !important; height: auto !important; }
   .page-signoff-text { font-size: 0.85rem !important; }
 }
+@media (max-width: 768px) {
+  /* Landing signoff: small mark stacked over the words. */
+  .home-page[data-page="home"] .page-signoff { flex-direction: column !important; gap: 4px !important; }
+  .is-paged[data-page="home"] .home-first-view { padding-bottom: calc(var(--m-bar) + 60px) !important; }
+}
